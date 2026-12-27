@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --color-umber: #2C2622;
+  --color-umber-mid: #3D352F;
+  --color-umber-deep: #211C19;
+  --color-taupe: #8F7C6D;
+  --color-taupe-soft: #B5A495;
+  --color-champagne: #C8AD82;
+  --color-champagne-light: #DBC49C;
+  --color-ivory: #F7F3EC;
+  --color-beige: #E8DFD2;
+  --color-ink: #25201D;
+
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --umber: #2C2622;
+  --umber-mid: #3D352F;
+  --umber-deep: #211C19;
+  --taupe: #8F7C6D;
+  --taupe-soft: #B5A495;
+  --champagne: #C8AD82;
+  --champagne-light: #DBC49C;
+  --ivory: #F7F3EC;
+  --beige: #E8DFD2;
+  --ink: #25201D;
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    font-family: var(--font-body);
+    background-color: var(--ivory);
+    color: var(--ink);
+  }
+
+  body {
+    overflow-x: hidden;
+    font-family: var(--font-body);
+    background-color: var(--ivory);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--champagne);
+  }
+}
+
+/* Unified warm dusty taupe, beige & champagne photo grading */
+.photo-graded {
+  filter: contrast(1.02) saturate(0.78) sepia(0.16) brightness(0.98);
+}
+
+/* Subtle champagne hairline underline for links */
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--champagne);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 240ms var(--ease-luxury);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Gentle compositor-only reveal animation */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 680ms var(--ease-luxury),
+    transform 680ms var(--ease-luxury);
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Subtle champagne accent line */
+@keyframes goldLineExpand {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.animate-gold-line {
+  transform-origin: center;
+  animation: goldLineExpand 900ms var(--ease-luxury) both;
+}
+
+@keyframes subtleFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.animate-fade-up {
+  animation: subtleFadeUp 760ms var(--ease-luxury) both;
+}
+
+@keyframes scrollCue {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+    opacity: 1;
+  }
+}
+.animate-scroll-cue {
+  animation: scrollCue 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-base,
+  .animate-fade-up,
+  .animate-gold-line,
+  .animate-scroll-cue {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
