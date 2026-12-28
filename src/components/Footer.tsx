@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Code2, ShieldCheck, Smartphone } from 'lucide-react';
 import { BRAND, CONTACT_FALLBACKS, CONTACT_INFO, WEDDING_EVENTS } from '../config/siteConfig';
 import type { RouteId } from '../types';
 import { LotusLogo } from './LotusLogo';
@@ -12,6 +12,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const year = new Date().getFullYear();
 
   const phone = CONTACT_INFO.phone.trim();
+  const alternatePhone = CONTACT_INFO.alternatePhone.trim();
   const whatsapp = CONTACT_INFO.whatsapp.trim();
   const email = CONTACT_INFO.email.trim();
   const address = CONTACT_INFO.fullAddress.trim();
@@ -162,22 +163,35 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <dd className="text-[#F7F3EC]/92">{CONTACT_FALLBACKS.businessName}</dd>
               </div>
               <div>
-                <dt className="text-[11px] tracking-[0.12em] uppercase text-[#B5A495]">Phone</dt>
-                <dd className="text-[#F7F3EC]/82">
+                <dt className="text-[11px] tracking-[0.12em] uppercase text-[#B5A495]">
+                  Contact Number
+                </dt>
+                <dd className="text-[#F7F3EC]/82 flex flex-col gap-0.5 mt-0.5">
                   {phone ? (
                     <a
-                      href={`tel:${phone.replace(/\s+/g, '')}`}
+                      href={`tel:+91${phone.replace(/\D/g, '').slice(-10)}`}
                       className="hover:text-[#DBC49C] transition-colors tabular-nums"
                     >
-                      {phone}
+                      {phone} <span className="text-[11px] text-[#B5A495]">(Primary)</span>
                     </a>
                   ) : (
                     CONTACT_FALLBACKS.phone
                   )}
+                  {alternatePhone ? (
+                    <a
+                      href={`tel:+91${alternatePhone.replace(/\D/g, '').slice(-10)}`}
+                      className="hover:text-[#DBC49C] transition-colors tabular-nums"
+                    >
+                      {alternatePhone}{' '}
+                      <span className="text-[11px] text-[#B5A495]">(Alternate)</span>
+                    </a>
+                  ) : null}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] tracking-[0.12em] uppercase text-[#B5A495]">WhatsApp</dt>
+                <dt className="text-[11px] tracking-[0.12em] uppercase text-[#B5A495]">
+                  WhatsApp Booking
+                </dt>
                 <dd className="text-[#F7F3EC]/82">
                   {whatsapp ? (
                     <a
@@ -210,7 +224,29 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <dt className="text-[11px] tracking-[0.12em] uppercase text-[#B5A495]">Address</dt>
-                <dd className="text-[#F7F3EC]/82">{address || CONTACT_FALLBACKS.fullAddress}</dd>
+                <dd className="text-[#F7F3EC]/82 leading-relaxed">
+                  {address || CONTACT_FALLBACKS.fullAddress}
+                </dd>
+                <dd className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <a
+                    href={CONTACT_INFO.googleMapsDirectionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[#DBC49C] hover:text-[#F7F3EC] underline underline-offset-4 transition-colors"
+                  >
+                    <span>Get Directions</span>
+                    <ArrowUpRight className="w-3 h-3" strokeWidth={1.6} />
+                  </a>
+                  <a
+                    href={CONTACT_INFO.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[#B5A495] hover:text-[#DBC49C] underline underline-offset-4 transition-colors"
+                  >
+                    <span>Open Map</span>
+                    <ArrowUpRight className="w-3 h-3" strokeWidth={1.6} />
+                  </a>
+                </dd>
               </div>
               <div className="pt-1 flex flex-wrap items-center gap-3 text-xs text-[#B5A495]">
                 <span>Instagram: {instagram || CONTACT_FALLBACKS.instagram}</span>
@@ -251,33 +287,56 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* SECONDARY: Absolute Bottom Developer Branding & Final Slogan */}
-      <div className="bg-[#181411] border-t border-[#C8AD82]/18">
-        <div className="max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-10 py-9 text-center flex flex-col items-center gap-2.5">
-          <p className="text-[11px] tracking-[0.16em] uppercase text-[#B5A495]">
-            Designed &amp; Developed by PREM RAJ PBT LTD.
-          </p>
+      {/* SECONDARY: Absolute Bottom Developer Credit (Separate from Hotel Branding) */}
+      <div className="bg-[#060911] border-t border-slate-700/40 px-4 sm:px-8 lg:px-10 py-6">
+        <div className="max-w-[780px] mx-auto rounded-xl border border-slate-500/30 bg-gradient-to-b from-[#0A1120] to-[#070B14] px-5 sm:px-7 py-5 relative overflow-hidden">
+          {/* Subtle circular decorative line */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-10 w-28 h-28 rounded-full border border-sky-400/18"
+          />
 
-          <p className="font-display text-lg sm:text-xl tracking-[0.16em] text-[#DBC49C] font-medium">
-            PREM RAJ PBT LTD.
-          </p>
+          <div className="relative flex flex-col items-center text-center gap-3">
+            <div className="flex flex-col items-center gap-1">
+              <div className="flex items-center gap-2.5">
+                <span className="w-6 h-px bg-sky-400/45" aria-hidden="true" />
+                <span
+                  className="w-2 h-2 rounded-full border border-sky-300/70"
+                  aria-hidden="true"
+                />
+                <span className="w-6 h-px bg-sky-400/45" aria-hidden="true" />
+              </div>
+              <p className="text-sm sm:text-[15px] font-semibold tracking-[0.14em] text-slate-100 mt-1">
+                PRX TECHNOLOGIES PVT. LTD.
+              </p>
+              <p className="text-[11.5px] italic tracking-[0.06em] text-sky-300/85">
+                Building the Digital Future
+              </p>
+            </div>
 
-          <p className="text-xs tracking-[0.12em] uppercase text-[#E8DFD2]/75">
-            Professional Website Developers
-          </p>
+            <div className="w-full pt-3 border-t border-slate-600/30 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-7 text-xs text-slate-300">
+              <span className="inline-flex items-center gap-2">
+                <Code2 className="w-3.5 h-3.5 text-sky-400 shrink-0" strokeWidth={1.8} />
+                <span>
+                  <span className="text-slate-400 font-medium">Website Developer:</span>{' '}
+                  <span className="text-slate-100 font-medium">Prem Raj</span>
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Smartphone className="w-3.5 h-3.5 text-sky-400 shrink-0" strokeWidth={1.8} />
+                <span>
+                  <span className="text-slate-400 font-medium">App Partner:</span>{' '}
+                  <span className="text-slate-100 font-medium">Aman Roy</span>
+                </span>
+              </span>
+            </div>
 
-          <p className="text-[11px] sm:text-xs leading-relaxed text-[#B5A495]/90 max-w-2xl">
-            Website Design <span className="mx-1.5 text-[#C8AD82]/55">|</span> Web Development{' '}
-            <span className="mx-1.5 text-[#C8AD82]/55">|</span> UI/UX Design{' '}
-            <span className="mx-1.5 text-[#C8AD82]/55">|</span> Mobile-Responsive Solutions{' '}
-            <span className="mx-1.5 text-[#C8AD82]/55">|</span> Digital Experiences
-          </p>
-
-          <div className="w-12 h-px bg-[#C8AD82]/45 my-2" aria-hidden="true" />
-
-          <p className="font-display italic text-[15px] sm:text-base tracking-[0.04em] text-[#C8AD82]">
-            &ldquo;Crafting Digital Excellence. Building the Future.&rdquo;
-          </p>
+            <p className="text-[11px] tracking-[0.08em] text-slate-400 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+              <span>Certified Web Developer</span>
+              <span className="text-sky-400/60" aria-hidden="true">•</span>
+              <span>Trusted Digital Solution</span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -33,27 +33,38 @@ export const EnquirePage: React.FC<EnquirePageProps> = ({ prefill, onNavigate })
               <ol className="mt-4 space-y-3 text-sm text-[#E8DFD2]/85">
                 <li>
                   <span className="text-[#DBC49C] tabular-nums mr-2">01.</span>
-                  Choose event date &amp; hall
+                  Select room or banquet details
                 </li>
                 <li>
                   <span className="text-[#DBC49C] tabular-nums mr-2">02.</span>
-                  Enter your name &amp; phone
+                  Enter name, mobile &amp; email
                 </li>
                 <li>
                   <span className="text-[#DBC49C] tabular-nums mr-2">03.</span>
-                  Check your details once
+                  Review booking summary
                 </li>
                 <li>
                   <span className="text-[#DBC49C] tabular-nums mr-2">04.</span>
-                  Send message on WhatsApp
+                  Confirm &amp; send via WhatsApp
                 </li>
               </ol>
 
               <dl className="mt-6 pt-6 border-t border-[#C8AD82]/20 w-full space-y-2.5 text-xs text-[#E8DFD2]/78">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#DBC49C]">WhatsApp</dt>
-                  <dd className="text-right">
-                    {hasWhatsApp ? 'Active (8434725406)' : 'Coming Soon'}
+                  <dt className="text-[#DBC49C]">WhatsApp Booking</dt>
+                  <dd className="text-right tabular-nums">
+                    {hasWhatsApp ? `+91 ${CONTACT_INFO.whatsapp}` : 'Coming Soon'}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[#DBC49C]">Alternate Contact</dt>
+                  <dd className="text-right tabular-nums">
+                    <a
+                      href={`tel:+91${CONTACT_INFO.alternatePhone.replace(/\D/g, '').slice(-10)}`}
+                      className="underline underline-offset-2 hover:text-[#F7F3EC]"
+                    >
+                      +91 {CONTACT_INFO.alternatePhone}
+                    </a>
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
@@ -81,7 +92,7 @@ export const EnquirePage: React.FC<EnquirePageProps> = ({ prefill, onNavigate })
           </div>
 
           <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#8F7C6D]/25 p-7 sm:p-10">
-            <EnquiryForm prefill={prefill} tone="light" />
+            <EnquiryForm prefill={prefill} tone="light" idPrefix="page-bk" />
           </div>
         </div>
       </section>

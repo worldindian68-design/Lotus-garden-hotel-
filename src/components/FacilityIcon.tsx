@@ -7,13 +7,17 @@ import {
   CalendarHeart,
   Camera,
   Car,
+  Fan,
   Flower2,
+  HeartHandshake,
+  Snowflake,
   Sparkles,
   Users,
   UtensilsCrossed,
   Video,
   Wind,
   Wine,
+  Zap,
 } from 'lucide-react';
 import type { FacilityItem } from '../types';
 
@@ -32,6 +36,10 @@ const ICON_MAP: Record<FacilityItem['iconName'], React.ComponentType<{ className
   Users,
   Camera,
   Video,
+  Snowflake,
+  Fan,
+  Zap,
+  HeartHandshake,
 };
 
 export const FacilityIcon: React.FC<{

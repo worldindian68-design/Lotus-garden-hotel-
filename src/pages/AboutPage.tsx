@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { BRAND } from '../config/siteConfig';
+import { BRAND, CONTACT_INFO, WELCOME_PARAGRAPHS } from '../config/siteConfig';
 import type { EnquiryPrefill, RouteId } from '../types';
 import { BrandImage } from '../components/BrandImage';
 import { LotusLogo } from '../components/LotusLogo';
@@ -38,16 +38,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           <Reveal delayMs={100} className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-xs tracking-[0.2em] uppercase text-[#C8AD82]">About Us</p>
             <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.16] text-[#2C2622]">
-              Simple, Clean &amp; Welcoming Hospitality
+              Welcome to {BRAND.shortName}
             </h2>
-            <p className="mt-5 text-[15px] leading-[1.8] text-[#25201D]/80">
-              {BRAND.fullName} is a hotel and banquet hall where you can host weddings, parties,
-              and family functions, and also book comfortable rooms for your guests in one place.
-            </p>
-            <p className="mt-4 text-[15px] leading-[1.8] text-[#25201D]/75">
-              We keep everything honest and clear. No fake prices, no fake reviews, and real
-              details shared directly when you call or WhatsApp us on 8434725406.
-            </p>
+            <div className="mt-5 space-y-4 text-[15px] leading-[1.8] text-[#25201D]/80">
+              {WELCOME_PARAGRAPHS.map((paragraph, idx) => (
+                <p key={idx} className={idx === WELCOME_PARAGRAPHS.length - 1 ? 'font-medium text-[#2C2622]' : ''}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
 
             <div className="mt-8 pt-6 border-t border-[#2C2622]/12 grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
@@ -59,7 +58,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               <div>
                 <h3 className="font-display text-lg text-[#2C2622]">Comfortable Rooms</h3>
                 <p className="mt-1.5 text-sm text-[#25201D]/70 leading-relaxed">
-                  Peaceful rooms for wedding families, relatives, and visiting guests.
+                  Peaceful AC &amp; non-AC rooms for families, business travelers, and guests.
+                </p>
+              </div>
+              <div className="sm:col-span-2 pt-2">
+                <p className="text-[11px] tracking-[0.16em] uppercase text-[#8F7C6D] font-medium">
+                  Our Location
+                </p>
+                <p className="mt-1 text-sm text-[#2C2622] leading-relaxed">
+                  {CONTACT_INFO.fullAddress}
                 </p>
               </div>
             </div>

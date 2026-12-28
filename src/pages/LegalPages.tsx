@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { BRAND } from '../config/siteConfig';
+import { BRAND, CONTACT_INFO } from '../config/siteConfig';
 import { PageHero } from '../components/PageHero';
 
 export const PrivacyPolicyPage: React.FC = () => (
@@ -32,8 +32,8 @@ export const PrivacyPolicyPage: React.FC = () => (
         <div>
           <h2 className="font-display text-2xl text-[#2C2622] mb-3">3. Contact Us</h2>
           <p>
-            For any privacy question, call or WhatsApp {BRAND.fullName} on 8434725406 or email
-            loutsgarden@gmaip.com.
+            For any privacy question, WhatsApp {BRAND.fullName} on {CONTACT_INFO.whatsapp}, call{' '}
+            {CONTACT_INFO.alternatePhone}, or email {CONTACT_INFO.email}.
           </p>
         </div>
       </div>
@@ -108,7 +108,8 @@ export const BookingPolicyPage: React.FC = () => (
           <h2 className="font-display text-2xl text-[#2C2622] mb-3">3. Payment Details</h2>
           <p>
             This website does not take any online payment. Total price, advance amount, and check-in
-            or event timings are shared directly on call or WhatsApp (8434725406).
+            or event timings are shared directly on WhatsApp ({CONTACT_INFO.whatsapp}) or call (
+            {CONTACT_INFO.alternatePhone}).
           </p>
         </div>
       </div>
@@ -144,8 +145,9 @@ export const CancellationPolicyPage: React.FC = () => (
         <div>
           <h2 className="font-display text-2xl text-[#2C2622] mb-3">3. Changing Your Date</h2>
           <p>
-            If you need to change your event date or room count, please call or WhatsApp us on
-            8434725406. Date changes depend on free dates.
+            If you need to change your event date or room count, please WhatsApp us on{' '}
+            {CONTACT_INFO.whatsapp} or call {CONTACT_INFO.alternatePhone}. Date changes depend on
+            free dates.
           </p>
         </div>
       </div>
@@ -182,8 +184,11 @@ export const DisclaimerPage: React.FC = () => (
         <div>
           <h2 className="font-display text-2xl text-[#2C2622] mb-3">3. Maps &amp; Social Links</h2>
           <p>
-            Phone, WhatsApp (8434725406), email (loutsgarden@gmaip.com), and address (Jaganpura
-            Nath) are live. Google Map and social media links are marked Coming Soon until shared.
+            WhatsApp Booking ({CONTACT_INFO.whatsapp}), Alternate Contact (
+            {CONTACT_INFO.alternatePhone}), email ({CONTACT_INFO.email}), address (
+            {CONTACT_INFO.fullAddress}), and interactive Google Maps directions are active. Map
+            views use Google Maps Platform and are subject to Google Maps End User Terms. Social
+            media links are marked Coming Soon until shared.
           </p>
         </div>
       </div>

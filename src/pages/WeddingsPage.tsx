@@ -100,7 +100,21 @@ export const WeddingsPage: React.FC<WeddingsPageProps> = ({ onNavigate }) => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => onNavigate('booking', { eventType: evt.category === 'Reception' ? 'Reception' : 'Wedding' })}
+                  onClick={() => {
+                    const idMap: Record<string, string> = {
+                      'wedding-celebrations': 'Wedding',
+                      'grand-receptions': 'Reception',
+                      'engagement-ceremonies': 'Engagement',
+                      'ring-ceremonies': 'Engagement',
+                      'haldi-functions': 'Wedding',
+                      'mehendi-functions': 'Wedding',
+                      'anniversary-celebrations': 'Anniversary',
+                      'birthday-parties': 'Birthday',
+                      'family-gatherings': 'Family Function',
+                      'pre-wedding-events': 'Wedding',
+                    };
+                    onNavigate('booking', { eventType: idMap[evt.id] || 'Other' });
+                  }}
                   className="text-xs tracking-[0.14em] uppercase font-medium text-[#5C4E43] hover:text-[#C8AD82] transition-colors cursor-pointer self-start"
                 >
                   Book / Ask for {evt.title} →

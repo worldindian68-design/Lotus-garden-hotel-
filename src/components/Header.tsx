@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { BRAND, PRIMARY_NAV } from '../config/siteConfig';
 import type { RouteId } from '../types';
-import { LotusLogo } from './LotusLogo';
+import { LotusHorizontalLockup } from './LotusLogo';
 
 interface HeaderProps {
   currentRoute: RouteId;
@@ -65,11 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="lg:hidden cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-4 shrink-0"
             aria-label={`${BRAND.fullName} — Home`}
           >
-            <LotusLogo
-              variant="compact"
-              tone="light"
-              className="max-w-[132px] min-[420px]:max-w-[158px] sm:max-w-[185px]"
-            />
+            <LotusHorizontalLockup size="header-mobile" />
           </button>
 
           <button
@@ -78,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="hidden lg:inline-flex cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-4 shrink-0"
             aria-label={`${BRAND.fullName} — Home`}
           >
-            <LotusLogo variant="horizontal" tone="light" />
+            <LotusHorizontalLockup size="header-desktop" />
           </button>
         </div>
 

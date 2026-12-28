@@ -37,7 +37,7 @@ export const FloatingContact: React.FC = () => {
     >
       {hasPhone ? (
         <a
-          href={`tel:${phoneDigits}`}
+          href={`tel:${phoneDigits.length === 10 ? `+91${phoneDigits}` : phoneDigits}`}
           aria-label={`Call ${phoneRaw}`}
           title={`Call ${phoneRaw}`}
           className="w-10 h-10 rounded-full bg-[#2C2622] text-[#DBC49C] border border-[#C8AD82]/65 hover:bg-[#3D352F] hover:text-[#F7F3EC] hover:border-[#DBC49C] inline-flex items-center justify-center shadow-md transition-transform duration-200 hover:scale-105"

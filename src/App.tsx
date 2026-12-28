@@ -81,20 +81,31 @@ export default function App() {
   const [route, setRoute] = useState<RouteId>(() => readHashRoute());
   const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
 
   useEffect(() => {
     document.title = ROUTE_TITLES[route];
   }, [route]);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const syncRoute = () => {
       const next = readHashRoute();
       setRoute(next);
       setMobileMenuOpen(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
   }, []);
 
   const navigate = useCallback((nextRoute: RouteId, prefill?: EnquiryPrefill) => {
@@ -150,6 +161,26 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F7F3EC] text-[#25201D] overflow-x-clip">
+      {mapsQuotaExceeded && (
+        <div
+          role="alert"
+          className="sticky top-0 z-50 w-full bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2.5 text-xs sm:text-sm text-center"
+        >
+          <span>
+            Google Maps daily request limit has been reached. You can still use the full address and
+            &ldquo;Get Directions&rdquo; link.{' '}
+          </span>
+          <a
+            href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline font-semibold hover:text-amber-900"
+          >
+            Learn more
+          </a>
+        </div>
+      )}
+
       <SidebarNav
         currentRoute={route}
         open={mobileMenuOpen}

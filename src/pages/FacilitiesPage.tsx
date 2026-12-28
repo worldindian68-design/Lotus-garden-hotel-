@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { BRAND, DINING_CONCEPTS, FACILITIES } from '../config/siteConfig';
+import { BRAND, DINING_CONCEPTS, FACILITIES, KEY_HOTEL_FACILITIES } from '../config/siteConfig';
 import type { EnquiryPrefill, FacilityItem, RouteId } from '../types';
 import { FacilityIcon } from '../components/FacilityIcon';
 import { PageHero } from '../components/PageHero';
@@ -34,8 +34,41 @@ export const FacilitiesPage: React.FC<FacilitiesPageProps> = ({ onNavigate }) =>
         mediaAlt={`Dining table setup at ${BRAND.fullName} (sample photo)`}
       />
 
+      <section className="bg-[#FFFFFF] py-20 lg:py-24 border-b border-[#2C2622]/8">
+        <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#C8AD82]">Hotel Facilities</p>
+            <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.6rem)] text-[#2C2622]">
+              Essential Comforts for Every Guest
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#2C2622]/12">
+            {KEY_HOTEL_FACILITIES.map((facility) => (
+              <div
+                key={facility.id}
+                className="p-7 border-r border-b border-[#2C2622]/12 hover:bg-[#F7F3EC] transition-colors duration-200"
+              >
+                <FacilityIcon name={facility.iconName} className="w-6 h-6 text-[#C8AD82]" />
+                <h3 className="mt-5 font-display text-xl text-[#2C2622]">{facility.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#25201D]/72">
+                  {facility.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="bg-[#F7F3EC] py-20 lg:py-28">
         <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">
+          <div className="max-w-2xl mb-8">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#8F7C6D]">
+              More Event &amp; Venue Services
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.75rem,2.8vw,2.4rem)] text-[#2C2622]">
+              Decoration, Media &amp; Event Planning
+            </h2>
+          </div>
           {/* Interactive group filter tabs */}
           <div className="flex flex-wrap items-center gap-2 mb-12 border-b border-[#2C2622]/12 pb-5">
             {GROUPS.map((group) => {

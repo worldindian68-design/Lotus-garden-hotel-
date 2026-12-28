@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { BRAND, ROOM_CATEGORIES } from '../config/siteConfig';
+import { BRAND, CONTACT_INFO, ROOM_CATEGORIES } from '../config/siteConfig';
 import type { EnquiryPrefill, RouteId } from '../types';
 import { BrandImage } from '../components/BrandImage';
 import { PageHero } from '../components/PageHero';
@@ -108,8 +108,9 @@ export const RoomsPage: React.FC<RoomsPageProps> = ({ onNavigate }) => {
           })}
 
           <p className="text-xs text-[#25201D]/60 text-center max-w-2xl mx-auto">
-            These are sample room photos for {BRAND.fullName}. Call or WhatsApp us on 8434725406
-            for real room photos, rates, and free dates.
+            These are sample room photos for {BRAND.fullName}. WhatsApp us on{' '}
+            {CONTACT_INFO.whatsapp} or call {CONTACT_INFO.alternatePhone} for real room photos,
+            rates, and free dates.
           </p>
         </div>
       </section>

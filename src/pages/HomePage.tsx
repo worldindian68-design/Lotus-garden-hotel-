@@ -1,23 +1,26 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import {
+  BOOKING_CTA_TEXT,
   BRAND,
   CONTACT_INFO,
   DINING_CONCEPTS,
-  FACILITIES,
   GALLERY_ITEMS,
+  KEY_HOTEL_FACILITIES,
   PROMO_BANNERS,
   ROOM_CATEGORIES,
   TESTIMONIAL_PLACEHOLDERS,
   VENUE_CATEGORIES,
   WEDDING_EVENTS,
+  WELCOME_PARAGRAPHS,
 } from '../config/siteConfig';
 import type { EnquiryPrefill, RouteId } from '../types';
 import { BrandImage } from '../components/BrandImage';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { FacilityIcon } from '../components/FacilityIcon';
 import { Lightbox } from '../components/Lightbox';
-import { LotusEmblem, LotusLogo } from '../components/LotusLogo';
+import { LocationMap } from '../components/LocationMap';
+import { LotusEmblem, LotusHorizontalLockup } from '../components/LotusLogo';
 import { Reveal } from '../components/Reveal';
 
 interface HomePageProps {
@@ -51,7 +54,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
         <div className="relative z-10 max-w-[1020px] mx-auto px-5 sm:px-8 pt-28 pb-24 text-center flex flex-col items-center">
           <div className="animate-fade-up flex flex-col items-center w-full">
-            <LotusLogo variant="hero" tone="light" />
+            <LotusHorizontalLockup size="hero" />
             <div className="flex items-center gap-3 my-7 animate-gold-line">
               <span className="w-12 sm:w-16 h-px bg-[#C8AD82]/75" aria-hidden="true" />
               <span className="w-1.5 h-1.5 rotate-45 bg-[#C98E8A]/90" aria-hidden="true" />
@@ -144,17 +147,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </p>
               <div className="w-12 h-px bg-[#C8AD82] my-5" />
               <h2 className="font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.16] text-[#2C2622]">
-                A Warm Place for Every Celebration
+                Welcome to {BRAND.shortName}
               </h2>
-              <p className="mt-6 text-[15px] sm:text-base leading-[1.75] text-[#25201D]/80 max-w-xl">
-                {BRAND.fullName} offers clean hotel rooms, spacious banquet halls, and polite
-                service for all your special days and family functions.
-              </p>
-              <p className="mt-4 text-[15px] sm:text-base leading-[1.75] text-[#25201D]/75 max-w-xl">
-                Whether you are planning a wedding, reception, engagement, birthday party, or a
-                comfortable night stay for your guests, we keep everything simple, neat, and
-                welcoming.
-              </p>
+              <div className="mt-6 space-y-4 text-[15px] sm:text-base leading-[1.75] text-[#25201D]/80 max-w-xl">
+                {WELCOME_PARAGRAPHS.map((paragraph, idx) => (
+                  <p key={idx} className={idx === WELCOME_PARAGRAPHS.length - 1 ? 'font-medium text-[#2C2622]' : ''}>
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
 
               <div className="mt-8 pt-6 border-t border-[#2C2622]/12 grid grid-cols-2 sm:grid-cols-3 gap-6 text-sm">
                 <div>
@@ -471,8 +472,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             ))}
           </div>
           <p className="mt-6 text-xs text-[#25201D]/60">
-            Note: Room photos shown above are sample images. Call or WhatsApp us on 8434725406 for
-            real room details, prices, and free dates.
+            Note: Room photos shown above are sample images. WhatsApp us on{' '}
+            {CONTACT_INFO.whatsapp} or call {CONTACT_INFO.alternatePhone} for real room details,
+            prices, and free dates.
           </p>
         </div>
       </section>
@@ -600,7 +602,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#2C2622]/12">
-            {FACILITIES.slice(0, 8).map((facility) => (
+            {KEY_HOTEL_FACILITIES.map((facility) => (
               <div
                 key={facility.id}
                 className="p-7 border-r border-b border-[#2C2622]/12 hover:bg-[#F7F3EC] transition-colors duration-200"
@@ -712,7 +714,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 10. BOOKING ENQUIRY BAND */}
+      {/* 10. LOCATION & INTERACTIVE GOOGLE MAP */}
+      <LocationMap variant="section" />
+
+      {/* 11. BOOKING ENQUIRY BAND */}
       <section className="bg-[#2C2622] text-[#F7F3EC] py-20 lg:py-28">
         <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -724,32 +729,43 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 Book Your Function in 4 Easy Steps
               </h2>
               <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#E8DFD2]/85">
-                Fill in your event details, check them once, and send your message straight to{' '}
-                {BRAND.fullName} on WhatsApp.
+                {BOOKING_CTA_TEXT} Fill in your event details, check them once, and send your
+                message straight to {BRAND.fullName} on WhatsApp.
               </p>
-              <p className="mt-5 pt-5 border-t border-[#C8AD82]/22 text-xs text-[#DBC49C] leading-relaxed">
-                Phone / WhatsApp:{' '}
-                <a
-                  href="https://wa.me/918434725406"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-4 hover:text-[#F7F3EC]"
-                >
-                  8434725406
-                </a>{' '}
-                · Email:{' '}
-                <a
-                  href="mailto:loutsgarden@gmaip.com"
-                  className="underline underline-offset-4 hover:text-[#F7F3EC]"
-                >
-                  loutsgarden@gmaip.com
-                </a>{' '}
-                · Jaganpura Nath
-              </p>
+              <div className="mt-5 pt-5 border-t border-[#C8AD82]/22 text-xs text-[#DBC49C] leading-relaxed space-y-1.5">
+                <p>
+                  WhatsApp Booking:{' '}
+                  <a
+                    href={`https://wa.me/91${CONTACT_INFO.whatsapp.replace(/\D/g, '').slice(-10)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 hover:text-[#F7F3EC] tabular-nums"
+                  >
+                    {CONTACT_INFO.whatsapp}
+                  </a>{' '}
+                  · Alternate:{' '}
+                  <a
+                    href={`tel:+91${CONTACT_INFO.alternatePhone.replace(/\D/g, '').slice(-10)}`}
+                    className="underline underline-offset-4 hover:text-[#F7F3EC] tabular-nums"
+                  >
+                    {CONTACT_INFO.alternatePhone}
+                  </a>
+                </p>
+                <p>
+                  Email:{' '}
+                  <a
+                    href={`mailto:${CONTACT_INFO.email}`}
+                    className="underline underline-offset-4 hover:text-[#F7F3EC] break-all"
+                  >
+                    {CONTACT_INFO.email}
+                  </a>
+                </p>
+                <p className="text-[#E8DFD2]/80">Address: {CONTACT_INFO.fullAddress}</p>
+              </div>
             </div>
 
             <div className="lg:col-span-7">
-              <EnquiryForm tone="dark" />
+              <EnquiryForm tone="dark" idPrefix="home-bk" />
             </div>
           </div>
         </div>

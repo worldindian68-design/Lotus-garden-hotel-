@@ -81,7 +81,11 @@ export interface FacilityItem {
     | 'Cake'
     | 'Users'
     | 'Camera'
-    | 'Video';
+    | 'Video'
+    | 'Snowflake'
+    | 'Fan'
+    | 'Zap'
+    | 'HeartHandshake';
   group: 'Venue & Events' | 'Hospitality & Comfort' | 'Media & Coordination';
 }
 

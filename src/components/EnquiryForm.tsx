@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BedDouble,
+  Building2,
   Check,
   Copy,
   CreditCard,
@@ -19,21 +21,57 @@ import {
   PAYMENT_CONFIG,
 } from '../config/siteConfig';
 import type { EnquiryPrefill } from '../types';
+import {
+  EMAIL_ERROR_MESSAGE,
+  MOBILE_ERROR_MESSAGE,
+  buildWhatsAppUrl,
+  calculateNights,
+  formatDisplayDate,
+  formatDisplayTime,
+  formatOfficialWhatsAppDisplay,
+  getOfficialWhatsAppNumber,
+  getTodayISO,
+  isoToIndianDate,
+  isValidDateString,
+  isValidEmail,
+  isValidIndianMobile,
+  isValidTimeString,
+  parseIndianDateWithError,
+  parseTimeWithError,
+} from '../utils/validation';
+import { IndianDateInput, IndianTimeInput } from './DateTimeInputs';
 
 interface EnquiryFormProps {
   prefill?: EnquiryPrefill;
   tone?: 'light' | 'dark';
+  idPrefix?: string;
 }
 
+type BookingType = 'room' | 'banquet';
+
 interface BookingFormState {
-  // Step 1: Event details
+  bookingType: BookingType;
+  // Room booking fields (canonical ISO/HH:MM + raw user text for exact validation)
+  checkInDate: string;
+  checkInDateText: string;
+  checkOutDate: string;
+  checkOutDateText: string;
+  checkInTime: string;
+  checkInTimeText: string;
+  roomCount: string;
+  preferredRoom: string;
+  // Banquet hall booking fields
   eventType: string;
-  bookingDate: string;
+  eventDate: string;
+  eventDateText: string;
   eventTime: string;
-  guestCount: string;
+  exactStartTime: string;
+  exactStartTimeText: string;
   preferredHall: string;
   decorationRequirements: string;
   cateringRequirements: string;
+  // Shared Step 1 fields
+  guestCount: string;
   additionalMessage: string;
   // Step 2: Customer information
   customerName: string;
@@ -42,148 +80,413 @@ interface BookingFormState {
 }
 
 interface FormErrors {
+  checkInDate?: string;
+  checkOutDate?: string;
+  checkInTime?: string;
+  roomCount?: string;
+  preferredRoom?: string;
   eventType?: string;
-  bookingDate?: string;
+  eventDate?: string;
   eventTime?: string;
-  guestCount?: string;
+  exactStartTime?: string;
   preferredHall?: string;
+  guestCount?: string;
   customerName?: string;
   contactNumber?: string;
   email?: string;
 }
 
 const BOOKING_STEPS = [
-  { num: 1, title: 'Event Details' },
+  { num: 1, title: 'Booking Details' },
   { num: 2, title: 'Your Details' },
-  { num: 3, title: 'Check Details' },
-  { num: 4, title: 'Send on WhatsApp' },
+  { num: 3, title: 'Review Summary' },
+  { num: 4, title: 'Confirm & Send' },
 ];
 
-function getCleanWhatsAppDigits(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (!digits) return '';
-  if (digits.length === 10) return `91${digits}`;
-  return digits;
+const ROOM_OPTIONS = ENQUIRY_VENUE_OPTIONS.filter(
+  (opt) => opt.includes('Room') || opt.includes('Suite') || opt === 'To be discussed',
+);
+const BANQUET_HALL_OPTIONS = ENQUIRY_VENUE_OPTIONS.filter(
+  (opt) => !opt.includes('Room') && !opt.includes('Suite'),
+);
+const BANQUET_EVENT_OPTIONS = ENQUIRY_EVENT_OPTIONS.filter((opt) => opt !== 'Room Booking');
+
+function detectBookingType(prefill?: EnquiryPrefill): BookingType {
+  if (prefill?.eventType === 'Room Booking') return 'room';
+  if (
+    prefill?.preferredVenue &&
+    (prefill.preferredVenue.includes('Room') || prefill.preferredVenue.includes('Suite'))
+  ) {
+    return 'room';
+  }
+  return 'banquet';
 }
 
-export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light' }) => {
-  const [step, setStep] = useState<number>(1);
-  const [copiedBooking, setCopiedBooking] = useState(false);
-  const [copiedPayment, setCopiedPayment] = useState(false);
-  const [whatsAppAttempted, setWhatsAppAttempted] = useState(false);
+function createCleanFormState(prefill?: EnquiryPrefill): BookingFormState {
+  const hasPrefillRoom = Boolean(
+    prefill?.preferredVenue && ROOM_OPTIONS.includes(prefill.preferredVenue),
+  );
+  const hasPrefillHall = Boolean(
+    prefill?.preferredVenue && BANQUET_HALL_OPTIONS.includes(prefill.preferredVenue),
+  );
+  const hasPrefillEvent = Boolean(
+    prefill?.eventType && BANQUET_EVENT_OPTIONS.includes(prefill.eventType),
+  );
 
-  const [form, setForm] = useState<BookingFormState>({
-    eventType: prefill?.eventType || ENQUIRY_EVENT_OPTIONS[0],
-    bookingDate: '',
-    eventTime: EVENT_TIME_OPTIONS[2],
+  return {
+    bookingType: detectBookingType(prefill),
+    checkInDate: '',
+    checkInDateText: '',
+    checkOutDate: '',
+    checkOutDateText: '',
+    checkInTime: '',
+    checkInTimeText: '',
+    roomCount: '',
+    preferredRoom: hasPrefillRoom ? prefill!.preferredVenue! : '',
+    eventType: hasPrefillEvent ? prefill!.eventType! : '',
+    eventDate: '',
+    eventDateText: '',
+    eventTime: '',
+    exactStartTime: '',
+    exactStartTimeText: '',
+    preferredHall: hasPrefillHall ? prefill!.preferredVenue! : '',
+    decorationRequirements: '',
+    cateringRequirements: '',
     guestCount: '',
-    preferredHall: prefill?.preferredVenue || ENQUIRY_VENUE_OPTIONS[0],
-    decorationRequirements: DECORATION_OPTIONS[0],
-    cateringRequirements: CATERING_OPTIONS[0],
     additionalMessage: '',
     customerName: '',
     contactNumber: '',
     email: '',
-  });
+  };
+}
 
+export const EnquiryForm: React.FC<EnquiryFormProps> = ({
+  prefill,
+  tone = 'light',
+  idPrefix = 'bk',
+}) => {
+  const formTopRef = useRef<HTMLFormElement | null>(null);
+  const cooldownRef = useRef<number | null>(null);
+  const lastPrefillSigRef = useRef<string>('');
+
+  const [step, setStep] = useState<number>(1);
+  const [copiedBooking, setCopiedBooking] = useState(false);
+  const [copiedPayment, setCopiedPayment] = useState(false);
+  const [whatsAppAttempted, setWhatsAppAttempted] = useState(false);
+  const [coolingDown, setCoolingDown] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
 
+  // Today's date strictly in India Standard Time (Asia/Kolkata)
+  const todayISO = useMemo(() => getTodayISO(), []);
+
+  const [form, setForm] = useState<BookingFormState>(() => {
+    lastPrefillSigRef.current = `${prefill?.eventType ?? ''}|${prefill?.preferredVenue ?? ''}`;
+    return createCleanFormState(prefill);
+  });
+
+  // Apply prefill only when a genuinely new prefill arrives; never overwrite manual edits or resets.
   useEffect(() => {
-    if (prefill?.eventType || prefill?.preferredVenue) {
-      setForm((prev) => ({
-        ...prev,
-        eventType: prefill.eventType || prev.eventType,
-        preferredHall: prefill.preferredVenue || prev.preferredHall,
-      }));
-    }
+    const nextSig = `${prefill?.eventType ?? ''}|${prefill?.preferredVenue ?? ''}`;
+    if (nextSig === '|' || nextSig === lastPrefillSigRef.current) return;
+    lastPrefillSigRef.current = nextSig;
+
+    setStep(1);
+    setErrors({});
+    setWhatsAppAttempted(false);
+    setForm(createCleanFormState(prefill));
   }, [prefill?.eventType, prefill?.preferredVenue]);
 
-  const hotelWaDigits = useMemo(() => getCleanWhatsAppDigits(CONTACT_INFO.whatsapp), []);
+  useEffect(() => {
+    return () => {
+      if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
+    };
+  }, []);
+
+  const hotelWaDigits = useMemo(() => getOfficialWhatsAppNumber(), []);
+  const waDisplay = useMemo(() => formatOfficialWhatsAppDisplay(), []);
   const hasOfficialWhatsApp = hotelWaDigits.length >= 10;
 
-  // Exact required WhatsApp message format
+  const isRoomBooking = form.bookingType === 'room';
+  const nights = useMemo(
+    () => (isRoomBooking ? calculateNights(form.checkInDate, form.checkOutDate) : 0),
+    [isRoomBooking, form.checkInDate, form.checkOutDate],
+  );
+
+  /**
+   * SINGLE SOURCE OF TRUTH
+   * Both the Step 3 Booking Summary and Step 4 WhatsApp Message render directly
+   * from this exact array, guaranteeing 100% identical data and zero mismatches.
+   */
+  const bookingFields = useMemo<Array<[string, string]>>(() => {
+    const exactMobile = form.contactNumber.trim();
+    const specialRequests = form.additionalMessage.trim() || 'None';
+
+    if (isRoomBooking) {
+      const checkInDisplay = form.checkInDate ? isoToIndianDate(form.checkInDate) : '—';
+      const checkOutDisplay = form.checkOutDate
+        ? `${isoToIndianDate(form.checkOutDate)}${
+            nights > 0 ? ` (${nights} ${nights === 1 ? 'night' : 'nights'})` : ''
+          }`
+        : '—';
+      const checkInTimeDisplay = form.checkInTime
+        ? `${formatDisplayTime(form.checkInTime)} (IST)`
+        : 'Not specified';
+
+      return [
+        ['Customer Name', form.customerName.trim() || '—'],
+        ['Mobile Number', exactMobile || '—'],
+        ['Email Address', form.email.trim() || '—'],
+        ['Booking Type', 'Room Booking'],
+        ['Preferred Room Type', form.preferredRoom || '—'],
+        ['Check-in Date', checkInDisplay],
+        ['Check-out Date', checkOutDisplay],
+        ['Preferred Check-in Time', checkInTimeDisplay],
+        ['Number of Rooms', form.roomCount.trim() || '—'],
+        ['Number of Guests', form.guestCount.trim() || '—'],
+        ['Special Requests', specialRequests],
+      ];
+    }
+
+    const eventDateDisplay = form.eventDate ? isoToIndianDate(form.eventDate) : '—';
+    const eventTimeDisplay = form.eventTime || '—';
+    const exactTimeDisplay = form.exactStartTime
+      ? `${formatDisplayTime(form.exactStartTime)} (IST)`
+      : 'Not specified';
+
+    return [
+      ['Customer Name', form.customerName.trim() || '—'],
+      ['Mobile Number', exactMobile || '—'],
+      ['Email Address', form.email.trim() || '—'],
+      ['Booking Type', 'Banquet Hall Booking'],
+      ['Event Type', form.eventType || '—'],
+      ['Preferred Banquet Hall', form.preferredHall || '—'],
+      ['Event Date', eventDateDisplay],
+      ['Event Time Slot', eventTimeDisplay],
+      ['Exact Start Time', exactTimeDisplay],
+      ['Number of Guests', form.guestCount.trim() || '—'],
+      ['Decoration Requirements', form.decorationRequirements || 'Not specified'],
+      ['Catering Requirements', form.cateringRequirements || 'Not specified'],
+      ['Special Requests', specialRequests],
+    ];
+  }, [form, isRoomBooking, nights]);
+
   const bookingWhatsAppMessage = useMemo(() => {
+    const header = isRoomBooking
+      ? 'NEW ROOM BOOKING ENQUIRY'
+      : 'NEW BANQUET HALL BOOKING ENQUIRY';
+
     return [
       BRAND.fullName,
-      'NEW BOOKING ENQUIRY',
+      header,
       '',
-      `Customer Name: ${form.customerName.trim() || '-'}`,
-      `Contact Number: ${form.contactNumber.trim() || '-'}`,
-      `Email: ${form.email.trim() || '-'}`,
-      `Event Type: ${form.eventType || '-'}`,
-      `Booking Date: ${form.bookingDate || '-'}`,
-      `Event Time: ${form.eventTime || '-'}`,
-      `Guest Count: ${form.guestCount.trim() || '-'}`,
-      `Preferred Hall: ${form.preferredHall || '-'}`,
-      `Decoration Requirements: ${form.decorationRequirements || '-'}`,
-      `Catering Requirements: ${form.cateringRequirements || '-'}`,
-      `Additional Message: ${form.additionalMessage.trim() || 'None'}`,
+      ...bookingFields.map(([label, value]) => `${label}: ${value}`),
+      '',
+      'Note: Request sent via website. Final confirmation is subject to hotel approval.',
     ].join('\n');
-  }, [form]);
+  }, [bookingFields, isRoomBooking]);
 
   const paymentWhatsAppMessage = useMemo(() => {
+    const datesSummary = isRoomBooking
+      ? `Check-in: ${isoToIndianDate(form.checkInDate) || '-'} | Check-out: ${isoToIndianDate(form.checkOutDate) || '-'}`
+      : isoToIndianDate(form.eventDate) || '-';
     return [
       BRAND.fullName,
       'PAYMENT & ADVANCE ENQUIRY',
       '',
       `Customer Name: ${form.customerName.trim() || '-'}`,
-      `Contact Number: ${form.contactNumber.trim() || '-'}`,
-      `Event Type: ${form.eventType || '-'}`,
-      `Booking Date: ${form.bookingDate || '-'}`,
-      `Guest Count: ${form.guestCount.trim() || '-'}`,
-      `Preferred Hall: ${form.preferredHall || '-'}`,
+      `Mobile Number: ${form.contactNumber.trim() || '-'}`,
+      `Booking Type: ${isRoomBooking ? 'Room Booking' : 'Banquet Hall Booking'}`,
+      `Booking Dates: ${datesSummary}`,
+      `Number of Guests: ${form.guestCount.trim() || '-'}`,
+      isRoomBooking
+        ? `Number of Rooms: ${form.roomCount.trim() || '-'}`
+        : `Preferred Hall: ${form.preferredHall || '-'}`,
       '',
       'Please share the booking price and advance payment details.',
     ].join('\n');
-  }, [form]);
+  }, [form, isRoomBooking]);
 
-  const bookingWhatsAppUrl = hasOfficialWhatsApp
-    ? `https://wa.me/${hotelWaDigits}?text=${encodeURIComponent(bookingWhatsAppMessage)}`
-    : '';
+  const bookingWhatsAppUrl = hasOfficialWhatsApp ? buildWhatsAppUrl(bookingWhatsAppMessage) : '';
+  const paymentWhatsAppUrl = hasOfficialWhatsApp ? buildWhatsAppUrl(paymentWhatsAppMessage) : '';
 
-  const paymentWhatsAppUrl = hasOfficialWhatsApp
-    ? `https://wa.me/${hotelWaDigits}?text=${encodeURIComponent(paymentWhatsAppMessage)}`
-    : '';
-
-  const validateStep = (targetStep: number): FormErrors => {
+  const validateStep1 = (): FormErrors => {
     const next: FormErrors = {};
-    if (targetStep === 1) {
-      if (!form.eventType) next.eventType = 'Please choose an event type.';
-      if (!form.bookingDate) next.bookingDate = 'Please choose a date.';
-      if (!form.eventTime) next.eventTime = 'Please choose a time.';
-      if (!form.guestCount.trim() || Number(form.guestCount) <= 0) {
-        next.guestCount = 'Please enter how many guests will come.';
-      }
-      if (!form.preferredHall) next.preferredHall = 'Please choose a hall or room.';
+    const rawGuests = form.guestCount.trim();
+    const guests = Number(rawGuests);
+    if (!rawGuests || !/^\d+$/.test(rawGuests) || guests < 1 || guests > 5000) {
+      next.guestCount = 'Please enter a valid number of guests (1 or more).';
     }
-    if (targetStep === 2) {
-      if (!form.customerName.trim() || form.customerName.trim().length < 2) {
-        next.customerName = 'Please write your full name.';
+
+    if (isRoomBooking) {
+      if (!form.preferredRoom) {
+        next.preferredRoom = 'Please choose a room type.';
       }
-      const digits = form.contactNumber.replace(/\D/g, '');
-      if (digits.length < 7 || digits.length > 15) {
-        next.contactNumber = 'Please enter a valid mobile or phone number.';
+
+      const checkInParsed = parseIndianDateWithError(form.checkInDateText);
+      if (checkInParsed.error || !checkInParsed.iso) {
+        next.checkInDate = checkInParsed.error || 'Please enter a valid check-in date (DD/MM/YYYY).';
+      } else if (checkInParsed.iso < todayISO) {
+        next.checkInDate = `Check-in date cannot be before today (${isoToIndianDate(todayISO)}).`;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-        next.email = 'Please enter a valid email address.';
+
+      const checkOutParsed = parseIndianDateWithError(form.checkOutDateText);
+      if (checkOutParsed.error || !checkOutParsed.iso) {
+        next.checkOutDate =
+          checkOutParsed.error || 'Please enter a valid check-out date (DD/MM/YYYY).';
+      } else if (checkInParsed.iso && checkOutParsed.iso <= checkInParsed.iso) {
+        next.checkOutDate = 'Check-out date must be later than the check-in date.';
       }
+
+      if (form.checkInTimeText.trim()) {
+        const checkInTimeParsed = parseTimeWithError(form.checkInTimeText);
+        if (checkInTimeParsed.error || !checkInTimeParsed.hhmm) {
+          next.checkInTime =
+            checkInTimeParsed.error || 'Please enter a valid time (e.g., 12:30 PM).';
+        }
+      }
+
+      const rawRooms = form.roomCount.trim();
+      const rooms = Number(rawRooms);
+      if (!rawRooms || !/^\d+$/.test(rawRooms) || rooms < 1 || rooms > 50) {
+        next.roomCount = 'Please enter a valid number of rooms (1 to 50).';
+      }
+    } else {
+      if (!form.eventType) {
+        next.eventType = 'Please choose an event type.';
+      }
+      if (!form.preferredHall) {
+        next.preferredHall = 'Please choose a banquet hall.';
+      }
+
+      const eventDateParsed = parseIndianDateWithError(form.eventDateText);
+      if (eventDateParsed.error || !eventDateParsed.iso) {
+        next.eventDate = eventDateParsed.error || 'Please enter a valid event date (DD/MM/YYYY).';
+      } else if (eventDateParsed.iso < todayISO) {
+        next.eventDate = `Event date cannot be before today (${isoToIndianDate(todayISO)}).`;
+      }
+
+      if (!form.eventTime) {
+        next.eventTime = 'Please select an event time slot.';
+      }
+
+      if (form.exactStartTimeText.trim()) {
+        const startTimeParsed = parseTimeWithError(form.exactStartTimeText);
+        if (startTimeParsed.error || !startTimeParsed.hhmm) {
+          next.exactStartTime =
+            startTimeParsed.error || 'Please enter a valid start time (e.g., 06:30 PM).';
+        }
+      }
+    }
+
+    return next;
+  };
+
+  const validateStep2 = (): FormErrors => {
+    const next: FormErrors = {};
+    if (form.customerName.trim().length < 2) {
+      next.customerName = 'Please enter your full name.';
+    }
+    if (!isValidIndianMobile(form.contactNumber)) {
+      next.contactNumber = MOBILE_ERROR_MESSAGE;
+    }
+    if (!isValidEmail(form.email)) {
+      next.email = EMAIL_ERROR_MESSAGE;
     }
     return next;
   };
 
-  const handleNext = () => {
-    if (step === 1 || step === 2) {
-      const validation = validateStep(step);
-      setErrors(validation);
-      if (Object.keys(validation).length > 0) return;
+  const clearError = (field: keyof FormErrors) => {
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
     }
+  };
+
+  const scrollToFormTop = () => {
+    formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const handleNext = () => {
+    if (step === 1) {
+      const validation = validateStep1();
+      setErrors(validation);
+      if (Object.keys(validation).length > 0) {
+        scrollToFormTop();
+        return;
+      }
+    } else if (step === 2) {
+      const validation = validateStep2();
+      setErrors(validation);
+      if (Object.keys(validation).length > 0) {
+        scrollToFormTop();
+        return;
+      }
+    } else if (step === 3) {
+      // Re-validate everything against the exact current state before unlocking final WhatsApp step
+      const step1Errors = validateStep1();
+      if (Object.keys(step1Errors).length > 0) {
+        setErrors(step1Errors);
+        setStep(1);
+        scrollToFormTop();
+        return;
+      }
+      const step2Errors = validateStep2();
+      if (Object.keys(step2Errors).length > 0) {
+        setErrors(step2Errors);
+        setStep(2);
+        scrollToFormTop();
+        return;
+      }
+    }
+
     setErrors({});
     setStep((s) => Math.min(4, s + 1));
+    scrollToFormTop();
   };
 
   const handleBack = () => {
     setErrors({});
     setStep((s) => Math.max(1, s - 1));
+    scrollToFormTop();
+  };
+
+  const handleBookingTypeChange = (nextType: BookingType) => {
+    setErrors({});
+    setWhatsAppAttempted(false);
+    setForm((prev) => ({ ...prev, bookingType: nextType }));
+  };
+
+  const handleConfirmWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const step1Errors = validateStep1();
+    if (Object.keys(step1Errors).length > 0) {
+      e.preventDefault();
+      setErrors(step1Errors);
+      setStep(1);
+      scrollToFormTop();
+      return;
+    }
+    const step2Errors = validateStep2();
+    if (Object.keys(step2Errors).length > 0) {
+      e.preventDefault();
+      setErrors(step2Errors);
+      setStep(2);
+      scrollToFormTop();
+      return;
+    }
+    if (!hasOfficialWhatsApp || !bookingWhatsAppUrl || coolingDown) {
+      e.preventDefault();
+      return;
+    }
+
+    setWhatsAppAttempted(true);
+    setCoolingDown(true);
+    if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
+    cooldownRef.current = window.setTimeout(() => {
+      setCoolingDown(false);
+    }, 3000);
   };
 
   const handleCopyText = async (text: string, type: 'booking' | 'payment') => {
@@ -197,7 +500,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
         window.setTimeout(() => setCopiedPayment(false), 2200);
       }
     } catch {
-      // Clipboard may be restricted in some environments; text remains visible for manual copy.
+      // Clipboard may be restricted; text remains visible for manual copy.
     }
   };
 
@@ -205,55 +508,51 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
     setErrors({});
     setStep(1);
     setWhatsAppAttempted(false);
-    setForm({
-      eventType: prefill?.eventType || ENQUIRY_EVENT_OPTIONS[0],
-      bookingDate: '',
-      eventTime: EVENT_TIME_OPTIONS[2],
-      guestCount: '',
-      preferredHall: prefill?.preferredVenue || ENQUIRY_VENUE_OPTIONS[0],
-      decorationRequirements: DECORATION_OPTIONS[0],
-      cateringRequirements: CATERING_OPTIONS[0],
-      additionalMessage: '',
-      customerName: '',
-      contactNumber: '',
-      email: '',
-    });
+    setCoolingDown(false);
+    if (cooldownRef.current) window.clearTimeout(cooldownRef.current);
+    // Completely blank fresh state — zero stale values from any previous booking
+    setForm(createCleanFormState());
+    scrollToFormTop();
   };
 
   const isDark = tone === 'dark';
   const labelClass = isDark
     ? 'block text-xs tracking-[0.12em] uppercase text-[#DBC49C] mb-2'
     : 'block text-xs tracking-[0.12em] uppercase text-[#5C4E43] mb-2 font-medium';
-  const inputClass = isDark
-    ? 'w-full bg-[#241F1B] border border-[#C8AD82]/35 px-4 py-3 text-sm text-[#F7F3EC] placeholder:text-[#B5A495]/65 focus:border-[#DBC49C] focus:outline-none transition-colors'
-    : 'w-full bg-[#FFFFFF] border border-[#8F7C6D]/35 px-4 py-3 text-sm text-[#25201D] placeholder:text-[#8F7C6D]/65 focus:border-[#2C2622] focus:outline-none transition-colors';
-  const errorClass = isDark ? 'mt-1.5 text-xs text-[#F2B8A2]' : 'mt-1.5 text-xs text-[#8C2F23]';
+  const baseInputClass = isDark
+    ? 'w-full bg-[#241F1B] border px-4 py-3 text-sm text-[#F7F3EC] placeholder:text-[#B5A495]/65 focus:outline-none transition-colors'
+    : 'w-full bg-[#FFFFFF] border px-4 py-3 text-sm text-[#25201D] placeholder:text-[#8F7C6D]/65 focus:outline-none transition-colors';
+  const getInputClass = (hasError?: string) =>
+    `${baseInputClass} ${
+      hasError
+        ? isDark
+          ? 'border-[#F2B8A2] focus:border-[#F2B8A2]'
+          : 'border-[#8C2F23] focus:border-[#8C2F23]'
+        : isDark
+          ? 'border-[#C8AD82]/35 focus:border-[#DBC49C]'
+          : 'border-[#8F7C6D]/35 focus:border-[#2C2622]'
+    }`;
+  const errorClass = isDark
+    ? 'mt-1.5 text-xs text-[#F2B8A2] font-medium'
+    : 'mt-1.5 text-xs text-[#8C2F23] font-medium';
+  const helperClass = isDark
+    ? 'mt-1 text-[11px] text-[#E8DFD2]/65'
+    : 'mt-1 text-[11px] text-[#7A685A]';
   const surfaceBox = isDark
     ? 'bg-[#241F1B] border border-[#C8AD82]/25 text-[#E8DFD2]'
     : 'bg-[#F7F3EC] border border-[#8F7C6D]/25 text-[#25201D]';
 
-  const summaryRows: Array<[string, string]> = [
-    ['Customer Name', form.customerName.trim() || '—'],
-    ['Contact Number', form.contactNumber.trim() || '—'],
-    ['Email', form.email.trim() || '—'],
-    ['Event Type', form.eventType],
-    ['Booking Date', form.bookingDate || '—'],
-    ['Event Time', form.eventTime],
-    ['Guest Count', form.guestCount.trim() || '—'],
-    ['Preferred Hall', form.preferredHall],
-    ['Decoration Requirements', form.decorationRequirements],
-    ['Catering Requirements', form.cateringRequirements],
-    ['Additional Message', form.additionalMessage.trim() || 'None'],
-  ];
+  const errorCount = Object.keys(errors).length;
 
   return (
     <form
+      ref={formTopRef}
       onSubmit={(e) => {
         e.preventDefault();
         if (step < 4) handleNext();
       }}
       noValidate
-      className="space-y-7"
+      className="space-y-7 scroll-mt-24"
     >
       {/* 4-Step Progress Indicator */}
       <div
@@ -274,6 +573,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
                     setStep(item.num);
                   }
                 }}
+                aria-current={isActive ? 'step' : undefined}
                 className={`text-left transition-colors ${
                   item.num < step ? 'cursor-pointer' : 'cursor-default'
                 }`}
@@ -325,152 +625,515 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
         </div>
       </div>
 
-      {/* STEP 1: SELECT EVENT DETAILS */}
+      {/* Inline Validation Alert Banner */}
+      {errorCount > 0 && (
+        <div
+          role="alert"
+          className={`p-4 border flex items-start gap-3 text-sm ${
+            isDark
+              ? 'bg-[#3A221F] border-[#F2B8A2]/60 text-[#FBE4DC]'
+              : 'bg-[#FDF3F1] border-[#C98E8A] text-[#6E231B]'
+          }`}
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.8} />
+          <p>
+            Please fix the highlighted {errorCount === 1 ? 'field' : `${errorCount} fields`} below
+            before continuing.
+          </p>
+        </div>
+      )}
+
+      {/* STEP 1: BOOKING TYPE & RELEVANT DETAILS */}
       {step === 1 ? (
         <div className="space-y-6">
-          <p className={`text-sm ${isDark ? 'text-[#E8DFD2]/85' : 'text-[#5C4E43]'}`}>
-            Step 1 of 4 — Choose your event date, time, hall or room, food, and decoration.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={`text-sm ${isDark ? 'text-[#E8DFD2]/85' : 'text-[#5C4E43]'}`}>
+              Step 1 of 4 — Select Room Booking or Banquet Hall Booking and enter your exact
+              dates.
+            </p>
+            <span className={`text-[11px] ${isDark ? 'text-[#DBC49C]/80' : 'text-[#7A685A]'}`}>
+              Dates follow IST ({isoToIndianDate(todayISO)})
+            </span>
+          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label htmlFor="bk-event-type" className={labelClass}>
-                Event Type *
-              </label>
-              <select
-                id="bk-event-type"
-                value={form.eventType}
-                onChange={(e) => setForm((p) => ({ ...p, eventType: e.target.value }))}
-                className={inputClass}
-              >
-                {ENQUIRY_EVENT_OPTIONS.map((option) => (
-                  <option key={option} value={option} className="text-[#25201D] bg-white">
-                    {option}
+          {/* Booking Type Switch */}
+          <div>
+            <p className={labelClass}>
+              Booking Type <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+            </p>
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              role="radiogroup"
+              aria-label="Booking type"
+            >
+              {(
+                [
+                  { id: 'room', label: 'Room Booking', sub: 'AC / Non-AC guest stay', Icon: BedDouble },
+                  {
+                    id: 'banquet',
+                    label: 'Banquet Hall Booking',
+                    sub: 'Weddings, parties & events',
+                    Icon: Building2,
+                  },
+                ] as const
+              ).map(({ id, label, sub, Icon }) => {
+                const selected = form.bookingType === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => handleBookingTypeChange(id)}
+                    className={`p-4 border text-left flex items-center gap-3.5 transition-colors cursor-pointer ${
+                      selected
+                        ? isDark
+                          ? 'bg-[#C8AD82]/18 border-[#C8AD82] text-[#F7F3EC]'
+                          : 'bg-[#2C2622] border-[#2C2622] text-[#F7F3EC]'
+                        : isDark
+                          ? 'bg-[#241F1B] border-[#C8AD82]/30 text-[#E8DFD2]/80 hover:border-[#C8AD82]/70'
+                          : 'bg-[#F7F3EC] border-[#8F7C6D]/30 text-[#2C2622] hover:border-[#2C2622]'
+                    }`}
+                  >
+                    <Icon
+                      className={`w-5 h-5 shrink-0 ${selected ? 'text-[#DBC49C]' : 'text-[#C8AD82]'}`}
+                      strokeWidth={1.6}
+                    />
+                    <span>
+                      <span className="block text-sm font-medium leading-snug">{label}</span>
+                      <span
+                        className={`block text-xs mt-0.5 ${
+                          selected
+                            ? 'text-[#E8DFD2]/80'
+                            : isDark
+                              ? 'text-[#B5A495]'
+                              : 'text-[#5C4E43]'
+                        }`}
+                      >
+                        {sub}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {isRoomBooking ? (
+            /* ROOM BOOKING FIELDS */
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="sm:col-span-2">
+                <label htmlFor={`${idPrefix}-room-type`} className={labelClass}>
+                  Preferred Room Type{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <select
+                  id={`${idPrefix}-room-type`}
+                  value={form.preferredRoom}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, preferredRoom: e.target.value }));
+                    clearError('preferredRoom');
+                  }}
+                  aria-invalid={Boolean(errors.preferredRoom)}
+                  className={getInputClass(errors.preferredRoom)}
+                >
+                  <option value="" className="text-[#5C4E43] bg-white">
+                    -- Select Room Type --
                   </option>
-                ))}
-              </select>
-              {errors.eventType ? <p className={errorClass}>{errors.eventType}</p> : null}
-            </div>
+                  {ROOM_OPTIONS.map((option) => (
+                    <option key={option} value={option} className="text-[#25201D] bg-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                {errors.preferredRoom ? <p className={errorClass}>{errors.preferredRoom}</p> : null}
+              </div>
 
-            <div>
-              <label htmlFor="bk-preferred-hall" className={labelClass}>
-                Preferred Banquet Hall / Room *
-              </label>
-              <select
-                id="bk-preferred-hall"
-                value={form.preferredHall}
-                onChange={(e) => setForm((p) => ({ ...p, preferredHall: e.target.value }))}
-                className={inputClass}
-              >
-                {ENQUIRY_VENUE_OPTIONS.map((option) => (
-                  <option key={option} value={option} className="text-[#25201D] bg-white">
-                    {option}
+              <div>
+                <label htmlFor={`${idPrefix}-check-in`} className={labelClass}>
+                  Check-in Date{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <IndianDateInput
+                  id={`${idPrefix}-check-in`}
+                  minIso={todayISO}
+                  valueText={form.checkInDateText}
+                  valueIso={form.checkInDate}
+                  required
+                  hasError={Boolean(errors.checkInDate)}
+                  isDark={isDark}
+                  onChange={(nextIso, nextText) => {
+                    // Never auto-clear or overwrite checkOutDate; validate it explicitly instead.
+                    setForm((p) => ({
+                      ...p,
+                      checkInDate: nextIso,
+                      checkInDateText: nextText,
+                    }));
+                    clearError('checkInDate');
+                  }}
+                />
+                {form.checkInDate && isValidDateString(form.checkInDate) && !errors.checkInDate ? (
+                  <p className={helperClass}>
+                    Selected: {isoToIndianDate(form.checkInDate)} ({formatDisplayDate(form.checkInDate)})
+                  </p>
+                ) : !errors.checkInDate ? (
+                  <p className={helperClass}>Format: DD/MM/YYYY or tap calendar icon.</p>
+                ) : null}
+                {errors.checkInDate ? <p className={errorClass}>{errors.checkInDate}</p> : null}
+              </div>
+
+              <div>
+                <label htmlFor={`${idPrefix}-check-out`} className={labelClass}>
+                  Check-out Date{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <IndianDateInput
+                  id={`${idPrefix}-check-out`}
+                  minIso={form.checkInDate || todayISO}
+                  valueText={form.checkOutDateText}
+                  valueIso={form.checkOutDate}
+                  required
+                  hasError={Boolean(errors.checkOutDate)}
+                  isDark={isDark}
+                  onChange={(nextIso, nextText) => {
+                    setForm((p) => ({
+                      ...p,
+                      checkOutDate: nextIso,
+                      checkOutDateText: nextText,
+                    }));
+                    clearError('checkOutDate');
+                  }}
+                />
+                {form.checkOutDate &&
+                isValidDateString(form.checkOutDate) &&
+                !errors.checkOutDate ? (
+                  <p className={helperClass}>
+                    Selected: {isoToIndianDate(form.checkOutDate)} ({formatDisplayDate(form.checkOutDate)})
+                    {nights > 0 ? ` · ${nights} ${nights === 1 ? 'night' : 'nights'}` : ''}
+                  </p>
+                ) : !errors.checkOutDate ? (
+                  <p className={helperClass}>Format: DD/MM/YYYY or tap calendar icon.</p>
+                ) : null}
+                {errors.checkOutDate ? <p className={errorClass}>{errors.checkOutDate}</p> : null}
+              </div>
+
+              <div>
+                <label htmlFor={`${idPrefix}-room-count`} className={labelClass}>
+                  Number of Rooms{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <input
+                  id={`${idPrefix}-room-count`}
+                  type="number"
+                  min={1}
+                  max={50}
+                  step={1}
+                  inputMode="numeric"
+                  placeholder="e.g. 2"
+                  value={form.roomCount}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, roomCount: e.target.value }));
+                    clearError('roomCount');
+                  }}
+                  aria-invalid={Boolean(errors.roomCount)}
+                  className={`${getInputClass(errors.roomCount)} tabular-nums`}
+                />
+                {errors.roomCount ? <p className={errorClass}>{errors.roomCount}</p> : null}
+              </div>
+
+              <div>
+                <label htmlFor={`${idPrefix}-guests`} className={labelClass}>
+                  Number of Guests{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <input
+                  id={`${idPrefix}-guests`}
+                  type="number"
+                  min={1}
+                  max={500}
+                  step={1}
+                  inputMode="numeric"
+                  placeholder="e.g. 4"
+                  value={form.guestCount}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, guestCount: e.target.value }));
+                    clearError('guestCount');
+                  }}
+                  aria-invalid={Boolean(errors.guestCount)}
+                  className={`${getInputClass(errors.guestCount)} tabular-nums`}
+                />
+                {errors.guestCount ? <p className={errorClass}>{errors.guestCount}</p> : null}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor={`${idPrefix}-check-in-time`} className={labelClass}>
+                  Preferred Check-in Time (Optional)
+                </label>
+                <IndianTimeInput
+                  id={`${idPrefix}-check-in-time`}
+                  valueText={form.checkInTimeText}
+                  valueHhmm={form.checkInTime}
+                  hasError={Boolean(errors.checkInTime)}
+                  isDark={isDark}
+                  onChange={(nextHhmm, nextText) => {
+                    setForm((p) => ({
+                      ...p,
+                      checkInTime: nextHhmm,
+                      checkInTimeText: nextText,
+                    }));
+                    clearError('checkInTime');
+                  }}
+                />
+                {form.checkInTime && isValidTimeString(form.checkInTime) && !errors.checkInTime ? (
+                  <p className={helperClass}>
+                    Selected: {formatDisplayTime(form.checkInTime)} (IST)
+                  </p>
+                ) : !errors.checkInTime ? (
+                  <p className={helperClass}>
+                    Optional — type HH:MM AM/PM (e.g., 12:30 PM) or tap the clock icon.
+                  </p>
+                ) : null}
+                {errors.checkInTime ? <p className={errorClass}>{errors.checkInTime}</p> : null}
+              </div>
+            </div>
+          ) : (
+            /* BANQUET HALL BOOKING FIELDS */
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label htmlFor={`${idPrefix}-event-type`} className={labelClass}>
+                  Event Type{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <select
+                  id={`${idPrefix}-event-type`}
+                  value={form.eventType}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, eventType: e.target.value }));
+                    clearError('eventType');
+                  }}
+                  aria-invalid={Boolean(errors.eventType)}
+                  className={getInputClass(errors.eventType)}
+                >
+                  <option value="" className="text-[#5C4E43] bg-white">
+                    -- Select Event Type --
                   </option>
-                ))}
-              </select>
-              {errors.preferredHall ? <p className={errorClass}>{errors.preferredHall}</p> : null}
-            </div>
+                  {BANQUET_EVENT_OPTIONS.map((option) => (
+                    <option key={option} value={option} className="text-[#25201D] bg-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                {errors.eventType ? <p className={errorClass}>{errors.eventType}</p> : null}
+              </div>
 
-            <div>
-              <label htmlFor="bk-date" className={labelClass}>
-                Booking Date *
-              </label>
-              <input
-                id="bk-date"
-                type="date"
-                value={form.bookingDate}
-                onChange={(e) => setForm((p) => ({ ...p, bookingDate: e.target.value }))}
-                aria-invalid={Boolean(errors.bookingDate)}
-                className={`${inputClass} tabular-nums`}
-              />
-              {errors.bookingDate ? <p className={errorClass}>{errors.bookingDate}</p> : null}
-            </div>
-
-            <div>
-              <label htmlFor="bk-time" className={labelClass}>
-                Event Time *
-              </label>
-              <select
-                id="bk-time"
-                value={form.eventTime}
-                onChange={(e) => setForm((p) => ({ ...p, eventTime: e.target.value }))}
-                className={inputClass}
-              >
-                {EVENT_TIME_OPTIONS.map((option) => (
-                  <option key={option} value={option} className="text-[#25201D] bg-white">
-                    {option}
+              <div>
+                <label htmlFor={`${idPrefix}-preferred-hall`} className={labelClass}>
+                  Preferred Banquet Hall{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <select
+                  id={`${idPrefix}-preferred-hall`}
+                  value={form.preferredHall}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, preferredHall: e.target.value }));
+                    clearError('preferredHall');
+                  }}
+                  aria-invalid={Boolean(errors.preferredHall)}
+                  className={getInputClass(errors.preferredHall)}
+                >
+                  <option value="" className="text-[#5C4E43] bg-white">
+                    -- Select Banquet Hall --
                   </option>
-                ))}
-              </select>
-              {errors.eventTime ? <p className={errorClass}>{errors.eventTime}</p> : null}
-            </div>
+                  {BANQUET_HALL_OPTIONS.map((option) => (
+                    <option key={option} value={option} className="text-[#25201D] bg-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                {errors.preferredHall ? <p className={errorClass}>{errors.preferredHall}</p> : null}
+              </div>
 
-            <div>
-              <label htmlFor="bk-guests" className={labelClass}>
-                Number of Guests *
-              </label>
-              <input
-                id="bk-guests"
-                type="number"
-                min={1}
-                placeholder="e.g. 150"
-                value={form.guestCount}
-                onChange={(e) => setForm((p) => ({ ...p, guestCount: e.target.value }))}
-                aria-invalid={Boolean(errors.guestCount)}
-                className={`${inputClass} tabular-nums`}
-              />
-              {errors.guestCount ? <p className={errorClass}>{errors.guestCount}</p> : null}
-            </div>
+              <div>
+                <label htmlFor={`${idPrefix}-event-date`} className={labelClass}>
+                  Event Date{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <IndianDateInput
+                  id={`${idPrefix}-event-date`}
+                  minIso={todayISO}
+                  valueText={form.eventDateText}
+                  valueIso={form.eventDate}
+                  required
+                  hasError={Boolean(errors.eventDate)}
+                  isDark={isDark}
+                  onChange={(nextIso, nextText) => {
+                    setForm((p) => ({
+                      ...p,
+                      eventDate: nextIso,
+                      eventDateText: nextText,
+                    }));
+                    clearError('eventDate');
+                  }}
+                />
+                {form.eventDate && isValidDateString(form.eventDate) && !errors.eventDate ? (
+                  <p className={helperClass}>
+                    Selected: {isoToIndianDate(form.eventDate)} ({formatDisplayDate(form.eventDate)})
+                  </p>
+                ) : !errors.eventDate ? (
+                  <p className={helperClass}>Format: DD/MM/YYYY or tap calendar icon.</p>
+                ) : null}
+                {errors.eventDate ? <p className={errorClass}>{errors.eventDate}</p> : null}
+              </div>
 
-            <div>
-              <label htmlFor="bk-decoration" className={labelClass}>
-                Decoration Requirements
-              </label>
-              <select
-                id="bk-decoration"
-                value={form.decorationRequirements}
-                onChange={(e) => setForm((p) => ({ ...p, decorationRequirements: e.target.value }))}
-                className={inputClass}
-              >
-                {DECORATION_OPTIONS.map((option) => (
-                  <option key={option} value={option} className="text-[#25201D] bg-white">
-                    {option}
+              <div>
+                <label htmlFor={`${idPrefix}-time`} className={labelClass}>
+                  Event Time Slot{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <select
+                  id={`${idPrefix}-time`}
+                  value={form.eventTime}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, eventTime: e.target.value }));
+                    clearError('eventTime');
+                  }}
+                  aria-invalid={Boolean(errors.eventTime)}
+                  className={getInputClass(errors.eventTime)}
+                >
+                  <option value="" className="text-[#5C4E43] bg-white">
+                    -- Select Event Time --
                   </option>
-                ))}
-              </select>
-            </div>
+                  {EVENT_TIME_OPTIONS.map((option) => (
+                    <option key={option} value={option} className="text-[#25201D] bg-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                {errors.eventTime ? <p className={errorClass}>{errors.eventTime}</p> : null}
+              </div>
 
-            <div className="sm:col-span-2">
-              <label htmlFor="bk-catering" className={labelClass}>
-                Catering Requirements
-              </label>
-              <select
-                id="bk-catering"
-                value={form.cateringRequirements}
-                onChange={(e) => setForm((p) => ({ ...p, cateringRequirements: e.target.value }))}
-                className={inputClass}
-              >
-                {CATERING_OPTIONS.map((option) => (
-                  <option key={option} value={option} className="text-[#25201D] bg-white">
-                    {option}
+              <div>
+                <label htmlFor={`${idPrefix}-exact-time`} className={labelClass}>
+                  Exact Start Time (Optional)
+                </label>
+                <IndianTimeInput
+                  id={`${idPrefix}-exact-time`}
+                  valueText={form.exactStartTimeText}
+                  valueHhmm={form.exactStartTime}
+                  hasError={Boolean(errors.exactStartTime)}
+                  isDark={isDark}
+                  onChange={(nextHhmm, nextText) => {
+                    setForm((p) => ({
+                      ...p,
+                      exactStartTime: nextHhmm,
+                      exactStartTimeText: nextText,
+                    }));
+                    clearError('exactStartTime');
+                  }}
+                />
+                {form.exactStartTime &&
+                isValidTimeString(form.exactStartTime) &&
+                !errors.exactStartTime ? (
+                  <p className={helperClass}>
+                    Selected: {formatDisplayTime(form.exactStartTime)} (IST)
+                  </p>
+                ) : !errors.exactStartTime ? (
+                  <p className={helperClass}>
+                    Optional — type HH:MM AM/PM (e.g., 06:30 PM) or tap the clock icon.
+                  </p>
+                ) : null}
+                {errors.exactStartTime ? (
+                  <p className={errorClass}>{errors.exactStartTime}</p>
+                ) : null}
+              </div>
+
+              <div>
+                <label htmlFor={`${idPrefix}-guests`} className={labelClass}>
+                  Number of Guests{' '}
+                  <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
+                </label>
+                <input
+                  id={`${idPrefix}-guests`}
+                  type="number"
+                  min={1}
+                  max={5000}
+                  step={1}
+                  inputMode="numeric"
+                  placeholder="e.g. 150"
+                  value={form.guestCount}
+                  onChange={(e) => {
+                    setForm((p) => ({ ...p, guestCount: e.target.value }));
+                    clearError('guestCount');
+                  }}
+                  aria-invalid={Boolean(errors.guestCount)}
+                  className={`${getInputClass(errors.guestCount)} tabular-nums`}
+                />
+                {errors.guestCount ? <p className={errorClass}>{errors.guestCount}</p> : null}
+              </div>
+
+              <div>
+                <label htmlFor={`${idPrefix}-decoration`} className={labelClass}>
+                  Decoration Requirements (Optional)
+                </label>
+                <select
+                  id={`${idPrefix}-decoration`}
+                  value={form.decorationRequirements}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, decorationRequirements: e.target.value }))
+                  }
+                  className={getInputClass()}
+                >
+                  <option value="" className="text-[#5C4E43] bg-white">
+                    Not specified / Will discuss
                   </option>
-                ))}
-              </select>
-            </div>
+                  {DECORATION_OPTIONS.map((option) => (
+                    <option key={option} value={option} className="text-[#25201D] bg-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="sm:col-span-2">
-              <label htmlFor="bk-message" className={labelClass}>
-                Additional Message
-              </label>
-              <textarea
-                id="bk-message"
-                rows={3}
-                placeholder="Write any special request like stage design, extra rooms, or timing."
-                value={form.additionalMessage}
-                onChange={(e) => setForm((p) => ({ ...p, additionalMessage: e.target.value }))}
-                className={`${inputClass} resize-y`}
-              />
+              <div>
+                <label htmlFor={`${idPrefix}-catering`} className={labelClass}>
+                  Catering Requirements (Optional)
+                </label>
+                <select
+                  id={`${idPrefix}-catering`}
+                  value={form.cateringRequirements}
+                  onChange={(e) => setForm((p) => ({ ...p, cateringRequirements: e.target.value }))}
+                  className={getInputClass()}
+                >
+                  <option value="" className="text-[#5C4E43] bg-white">
+                    Not specified / Will discuss
+                  </option>
+                  {CATERING_OPTIONS.map((option) => (
+                    <option key={option} value={option} className="text-[#25201D] bg-white">
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+          )}
+
+          {/* Shared Special Requests */}
+          <div>
+            <label htmlFor={`${idPrefix}-message`} className={labelClass}>
+              Additional Requirements / Special Requests
+            </label>
+            <textarea
+              id={`${idPrefix}-message`}
+              rows={3}
+              placeholder={
+                isRoomBooking
+                  ? 'e.g. AC or Non-AC room preference, early check-in, extra bed.'
+                  : 'e.g. Stage design, extra rooms for family, parking needs, or timing.'
+              }
+              value={form.additionalMessage}
+              onChange={(e) => setForm((p) => ({ ...p, additionalMessage: e.target.value }))}
+              className={`${getInputClass()} resize-y`}
+            />
           </div>
         </div>
       ) : null}
@@ -479,71 +1142,112 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
       {step === 2 ? (
         <div className="space-y-6">
           <p className={`text-sm ${isDark ? 'text-[#E8DFD2]/85' : 'text-[#5C4E43]'}`}>
-            Step 2 of 4 — Fill in your name, phone number, and email so our team can call or message
-            you back.
+            Step 2 of 4 — Enter your exact full name, 10-digit mobile number, and email address.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="sm:col-span-2">
-              <label htmlFor="bk-customer-name" className={labelClass}>
-                Customer Full Name *
+              <label htmlFor={`${idPrefix}-customer-name`} className={labelClass}>
+                Customer Full Name{' '}
+                <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
               </label>
               <input
-                id="bk-customer-name"
+                id={`${idPrefix}-customer-name`}
                 type="text"
                 autoComplete="name"
+                required
                 placeholder="Enter your full name"
                 value={form.customerName}
-                onChange={(e) => setForm((p) => ({ ...p, customerName: e.target.value }))}
+                onChange={(e) => {
+                  setForm((p) => ({ ...p, customerName: e.target.value }));
+                  clearError('customerName');
+                }}
                 aria-invalid={Boolean(errors.customerName)}
-                className={inputClass}
+                aria-describedby={errors.customerName ? `${idPrefix}-name-err` : undefined}
+                className={getInputClass(errors.customerName)}
               />
-              {errors.customerName ? <p className={errorClass}>{errors.customerName}</p> : null}
+              {errors.customerName ? (
+                <p id={`${idPrefix}-name-err`} className={errorClass}>
+                  {errors.customerName}
+                </p>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="bk-contact-number" className={labelClass}>
-                Contact Number *
+              <label htmlFor={`${idPrefix}-contact-number`} className={labelClass}>
+                Mobile Number{' '}
+                <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
               </label>
               <input
-                id="bk-contact-number"
+                id={`${idPrefix}-contact-number`}
                 type="tel"
-                autoComplete="tel"
-                placeholder="Enter mobile or phone number"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                required
+                placeholder="10-digit mobile number"
                 value={form.contactNumber}
-                onChange={(e) => setForm((p) => ({ ...p, contactNumber: e.target.value }))}
+                onChange={(e) => {
+                  setForm((p) => ({ ...p, contactNumber: e.target.value }));
+                  clearError('contactNumber');
+                }}
                 aria-invalid={Boolean(errors.contactNumber)}
-                className={inputClass}
+                aria-describedby={`${idPrefix}-mobile-help${
+                  errors.contactNumber ? ` ${idPrefix}-mobile-err` : ''
+                }`}
+                className={`${getInputClass(errors.contactNumber)} tabular-nums`}
               />
-              {errors.contactNumber ? <p className={errorClass}>{errors.contactNumber}</p> : null}
+              <p id={`${idPrefix}-mobile-help`} className={helperClass}>
+                Enter exactly 10 digits (Indian mobile number, without +91).
+              </p>
+              {errors.contactNumber ? (
+                <p id={`${idPrefix}-mobile-err`} className={errorClass}>
+                  {errors.contactNumber}
+                </p>
+              ) : null}
             </div>
 
             <div>
-              <label htmlFor="bk-email" className={labelClass}>
-                Email Address *
+              <label htmlFor={`${idPrefix}-email`} className={labelClass}>
+                Email Address{' '}
+                <span className={isDark ? 'text-[#F2B8A2]' : 'text-[#8C2F23]'}>*</span>
               </label>
               <input
-                id="bk-email"
+                id={`${idPrefix}-email`}
                 type="email"
                 autoComplete="email"
+                required
                 placeholder="name@example.com"
                 value={form.email}
-                onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                onChange={(e) => {
+                  setForm((p) => ({ ...p, email: e.target.value }));
+                  clearError('email');
+                }}
                 aria-invalid={Boolean(errors.email)}
-                className={inputClass}
+                aria-describedby={`${idPrefix}-email-help${
+                  errors.email ? ` ${idPrefix}-email-err` : ''
+                }`}
+                className={getInputClass(errors.email)}
               />
-              {errors.email ? <p className={errorClass}>{errors.email}</p> : null}
+              <p id={`${idPrefix}-email-help`} className={helperClass}>
+                Format check only (cannot confirm that the inbox exists).
+              </p>
+              {errors.email ? (
+                <p id={`${idPrefix}-email-err`} className={errorClass}>
+                  {errors.email}
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
       ) : null}
 
-      {/* STEP 3: REVIEW COMPLETE BOOKING DETAILS */}
+      {/* STEP 3: REVIEW COMPLETE BOOKING SUMMARY */}
       {step === 3 ? (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className={`text-sm ${isDark ? 'text-[#E8DFD2]/85' : 'text-[#5C4E43]'}`}>
-              Step 3 of 4 — Please check all your details carefully before opening WhatsApp.
+              Step 3 of 4 — Verify every detail below. The exact same information will be sent to
+              WhatsApp.
             </p>
             <div className="flex items-center gap-4 text-xs">
               <button
@@ -551,41 +1255,67 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
                 onClick={() => setStep(1)}
                 className="text-[#C8AD82] hover:underline cursor-pointer"
               >
-                Change Event
+                Edit Booking Details
               </button>
               <button
                 type="button"
                 onClick={() => setStep(2)}
                 className="text-[#C8AD82] hover:underline cursor-pointer"
               >
-                Change Name/Phone
+                Edit Contact Info
               </button>
             </div>
           </div>
 
-          <dl className={`divide-y ${isDark ? 'divide-[#C8AD82]/18' : 'divide-[#8F7C6D]/20'} ${surfaceBox}`}>
-            {summaryRows.map(([label, val]) => (
+          <dl
+            className={`divide-y ${isDark ? 'divide-[#C8AD82]/18' : 'divide-[#8F7C6D]/20'} ${surfaceBox}`}
+          >
+            {bookingFields.map(([label, val]) => (
               <div
                 key={label}
                 className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm"
               >
-                <dt className={`text-xs uppercase tracking-[0.08em] ${isDark ? 'text-[#DBC49C]' : 'text-[#7A685A]'}`}>
+                <dt
+                  className={`text-xs uppercase tracking-[0.08em] ${
+                    isDark ? 'text-[#DBC49C]' : 'text-[#7A685A]'
+                  }`}
+                >
                   {label}
                 </dt>
-                <dd className="sm:text-right break-words max-w-md">{val}</dd>
+                <dd className="sm:text-right break-words max-w-md tabular-nums">{val}</dd>
               </div>
             ))}
           </dl>
         </div>
       ) : null}
 
-      {/* STEP 4: SEND BOOKING ENQUIRY TO WHATSAPP + PAYMENT DETAILS */}
+      {/* STEP 4: FINAL CONFIRMATION & SEND VIA WHATSAPP */}
       {step === 4 ? (
         <div className="space-y-6">
-          <p className={`text-sm ${isDark ? 'text-[#E8DFD2]/85' : 'text-[#5C4E43]'}`}>
-            Step 4 of 4 — Your WhatsApp message is ready. Tap the green/gold button below, check the
-            message in WhatsApp, and press Send.
-          </p>
+          <div className="space-y-1">
+            <p
+              className={`text-xs tracking-[0.16em] uppercase ${
+                isDark ? 'text-[#DBC49C]' : 'text-[#8F7C6D]'
+              }`}
+            >
+              Final Confirmation Screen
+            </p>
+            <p className={`text-sm ${isDark ? 'text-[#E8DFD2]/85' : 'text-[#5C4E43]'}`}>
+              Step 4 of 4 — Tap <strong>CONFIRM &amp; SEND VIA WHATSAPP</strong> below to open
+              WhatsApp with your exact booking details ready to send to{' '}
+              <span className="font-medium tabular-nums">{waDisplay || 'our official number'}</span>{' '}
+              (WhatsApp Booking &amp; Confirmation).
+            </p>
+            <p className={`text-xs ${isDark ? 'text-[#B5A495]' : 'text-[#7A685A]'}`}>
+              Alternate Contact (for calls):{' '}
+              <a
+                href={`tel:+91${CONTACT_INFO.alternatePhone.replace(/\D/g, '').slice(-10)}`}
+                className="underline underline-offset-4 hover:text-[#DBC49C] tabular-nums"
+              >
+                +91 {CONTACT_INFO.alternatePhone}
+              </a>
+            </p>
+          </div>
 
           {/* Important verification disclaimer */}
           <div
@@ -597,15 +1327,21 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
           >
             <AlertCircle className="w-4 h-4 text-[#C8AD82] shrink-0 mt-0.5" strokeWidth={1.7} />
             <p>
-              <strong>Note:</strong> Just opening WhatsApp does not confirm your booking. Your
-              booking is confirmed <strong>only after {BRAND.fullName} calls or messages you</strong>.
+              <strong>Important:</strong> Opening WhatsApp does <strong>not</strong> confirm your
+              booking automatically. Please send the message inside WhatsApp —{' '}
+              <strong>final booking confirmation is subject to hotel approval</strong> and room or
+              hall availability.
             </p>
           </div>
 
-          {/* Formatted Message Preview */}
+          {/* Formatted Message Preview (generated from exact same bookingFields array) */}
           <div className={`p-5 ${surfaceBox}`}>
             <div className="flex items-center justify-between gap-3 mb-3">
-              <p className={`text-xs tracking-[0.14em] uppercase font-medium ${isDark ? 'text-[#DBC49C]' : 'text-[#5C4E43]'}`}>
+              <p
+                className={`text-xs tracking-[0.14em] uppercase font-medium ${
+                  isDark ? 'text-[#DBC49C]' : 'text-[#5C4E43]'
+                }`}
+              >
                 Prepared WhatsApp Message
               </p>
               <button
@@ -628,23 +1364,30 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
             </pre>
           </div>
 
-          {/* Primary WhatsApp CTA or Coming Soon state */}
+          {/* Primary WhatsApp CTA */}
           {hasOfficialWhatsApp ? (
             <div className="space-y-3">
               <a
                 href={bookingWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setWhatsAppAttempted(true)}
-                className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[#C8AD82] text-[#241F1B] text-xs tracking-[0.14em] uppercase font-semibold hover:bg-[#DBC49C] transition-colors min-h-[50px] text-center"
+                onClick={handleConfirmWhatsAppClick}
+                aria-disabled={coolingDown}
+                className={`w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[#C8AD82] text-[#241F1B] text-xs tracking-[0.14em] uppercase font-semibold transition-colors min-h-[50px] text-center ${
+                  coolingDown ? 'opacity-75 pointer-events-none' : 'hover:bg-[#DBC49C]'
+                }`}
               >
                 <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                <span>Send Booking Details to WhatsApp</span>
+                <span>{coolingDown ? 'OPENING WHATSAPP...' : 'CONFIRM & SEND VIA WHATSAPP'}</span>
               </a>
               {whatsAppAttempted ? (
-                <p className={`text-xs ${isDark ? 'text-[#DBC49C]' : 'text-[#5C4E43]'}`}>
-                  WhatsApp is open with your message ready. Please press Send inside WhatsApp. Our
-                  team will contact you to confirm.
+                <p
+                  role="status"
+                  className={`text-xs leading-relaxed ${isDark ? 'text-[#DBC49C]' : 'text-[#5C4E43]'}`}
+                >
+                  WhatsApp has been opened with your booking details for {waDisplay}. Please review
+                  and press Send inside WhatsApp. Remember: final confirmation is subject to hotel
+                  approval.
                 </p>
               ) : null}
             </div>
@@ -656,13 +1399,11 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
                 className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[#C8AD82]/45 text-[#241F1B]/75 text-xs tracking-[0.14em] uppercase font-semibold cursor-not-allowed min-h-[50px] text-center"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                <span>Send Booking Details to WhatsApp</span>
+                <span>CONFIRM &amp; SEND VIA WHATSAPP</span>
               </button>
               <p className={`text-xs font-medium ${isDark ? 'text-[#DBC49C]' : 'text-[#7A685A]'}`}>
-                WhatsApp Contact Coming Soon — Once the official WhatsApp number is added in{' '}
-                <code className="text-current">CONTACT_INFO.whatsapp</code>, this button will open
-                WhatsApp directly with your formatted booking message. Use &ldquo;Copy Text&rdquo;
-                above to preview or share it manually.
+                Official WhatsApp number is not configured yet. Please use &ldquo;Copy Text&rdquo;
+                above or contact the hotel directly.
               </p>
             </div>
           )}
@@ -682,16 +1423,24 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className={`text-[11px] uppercase tracking-[0.12em] ${isDark ? 'text-[#B5A495]' : 'text-[#7A685A]'}`}>
+                <dt
+                  className={`text-[11px] uppercase tracking-[0.12em] ${
+                    isDark ? 'text-[#B5A495]' : 'text-[#7A685A]'
+                  }`}
+                >
                   Booking Price
                 </dt>
                 <dd className="mt-1">
                   {PAYMENT_CONFIG.verifiedPriceDisplay.trim() ||
-                    'Told after checking your event details'}
+                    'Shared after checking your booking details'}
                 </dd>
               </div>
               <div>
-                <dt className={`text-[11px] uppercase tracking-[0.12em] ${isDark ? 'text-[#B5A495]' : 'text-[#7A685A]'}`}>
+                <dt
+                  className={`text-[11px] uppercase tracking-[0.12em] ${
+                    isDark ? 'text-[#B5A495]' : 'text-[#7A685A]'
+                  }`}
+                >
                   Advance Payment
                 </dt>
                 <dd className="mt-1">
@@ -783,7 +1532,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
               </button>
             ) : (
               <span className={`text-xs ${isDark ? 'text-[#B5A495]' : 'text-[#8F7C6D]'}`}>
-                Booking confirmed only after hotel confirmation
+                Final confirmation is subject to hotel approval
               </span>
             )}
           </div>
@@ -797,8 +1546,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
               {step === 1
                 ? 'Next: Your Details'
                 : step === 2
-                  ? 'Next: Check Details'
-                  : 'Next: Open WhatsApp'}
+                  ? 'Next: Review Summary'
+                  : 'Proceed to Confirm'}
             </span>
             <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
           </button>
@@ -819,7 +1568,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({ prefill, tone = 'light
             }`}
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.6} />
-            <span>Back to Check Details</span>
+            <span>Back to Review Summary</span>
           </button>
         </div>
       )}

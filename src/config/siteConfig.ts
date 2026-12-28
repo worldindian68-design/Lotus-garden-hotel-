@@ -26,16 +26,34 @@ export const BRAND = {
 } as const;
 
 /**
- * EDITABLE CONTACT INFORMATION
- * Intentionally left BLANK until verified owner details are supplied.
- * Replace any empty string below with real details when ready to publish.
+ * OFFICIAL HOTEL CONTACT INFORMATION
+ * - 8298520407: Primary Contact, WhatsApp Booking & Booking Confirmation
+ * - 9334489102: Alternate Contact Number
  */
+export const HOTEL_ADDRESS = {
+  full: 'Jai Hind Nagar, Hulluk Pur, Dobhi - Patna Road, Near Patna Four Lane, Patna, Bihar – 800002, India.',
+  query:
+    'LOTUS GARDEN, JAI HIND NAGAR, HULLUK PUR, Dobhi - Patna Rd, near PATNA, FOUR LANE, Patna, Bihar 800002',
+  areaQuery: 'Jai Hind Nagar, Hulluk Pur, Dobhi - Patna Road, Patna, Bihar 800002, India',
+} as const;
+
+export const WELCOME_PARAGRAPHS = [
+  'Welcome to LOTUS GARDEN, located in JAI HIND NAGAR, HULLUK PUR, Dobhi - Patna Rd, near PATNA, FOUR LANE, Patna, Bihar 800002.',
+  'We offer clean, comfortable AC/non-AC rooms for families, business travelers, and guests looking for a peaceful stay. Our spacious and well-decorated banquet hall is ideal for weddings, receptions, engagements, birthday parties, anniversaries, and corporate events.',
+  'With facilities like ample parking space, 24/7 power backup, catering support, and friendly staff, we ensure a hassle-free experience for every occasion.',
+  'Contact us today for room bookings and event inquiries.',
+] as const;
+
+export const BOOKING_CTA_TEXT = 'Contact us today for room bookings and event inquiries.';
+
 export const CONTACT_INFO = {
-  phone: '8434725406',
-  whatsapp: '8434725406',
+  phone: '8298520407',
+  alternatePhone: '9334489102',
+  whatsapp: '8298520407',
   email: 'loutsgarden@gmaip.com',
-  fullAddress: 'Jaganpura Nath',
-  googleMapsUrl: '',
+  fullAddress: HOTEL_ADDRESS.full,
+  googleMapsUrl: 'https://maps.app.goo.gl/i2HxHBDBVf8T4N9s8?g_st=aw',
+  googleMapsDirectionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(HOTEL_ADDRESS.query)}`,
   instagram: '',
   facebook: '',
 } as const;
@@ -43,6 +61,7 @@ export const CONTACT_INFO = {
 export const CONTACT_FALLBACKS = {
   businessName: 'LOTUS GARDEN HOTEL & BANQUET HALL',
   phone: 'Contact Details Coming Soon',
+  alternatePhone: 'Coming Soon',
   whatsapp: 'Coming Soon',
   email: 'Coming Soon',
   fullAddress: 'LOTUS GARDEN HOTEL & BANQUET HALL',
@@ -182,7 +201,7 @@ export const QUERY_FAQS = [
     id: 'faq-1',
     question: 'How can I check if my wedding or party date is free?',
     answer:
-      'Go to the Booking page, pick your event type, hall or room, and date. Send the ready message to us on WhatsApp (8434725406) or call us to confirm if the date is available.',
+      'Go to the Booking page, pick your event type, hall or room, and date. Send the ready message to us on WhatsApp (8298520407) or call our alternate number (9334489102) to confirm if the date is available.',
   },
   {
     id: 'faq-2',
@@ -194,7 +213,7 @@ export const QUERY_FAQS = [
     id: 'faq-3',
     question: 'Why are room rates and hall prices not shown on the website?',
     answer:
-      'We do not show fake or guess prices online. Call or WhatsApp us on 8434725406 with your date and guest count to get the real price and package details.',
+      'We do not show fake or guess prices online. WhatsApp us on 8298520407 or call 9334489102 with your date and guest count to get the real price and package details.',
   },
   {
     id: 'faq-4',
@@ -495,6 +514,69 @@ export const PROMO_BANNERS: PromoBannerItem[] = [
     imageKey: 'gardenCourtyard',
     imageAlt: 'Evening garden courtyard at LOTUS GARDEN HOTEL & BANQUET HALL (sample photo)',
     eventType: 'Anniversary',
+  },
+];
+
+/**
+ * KEY HOTEL & BANQUET FACILITIES (8 REQUESTED HIGHLIGHTS)
+ * Displayed prominently on Home and Facilities pages with clean icons.
+ */
+export const KEY_HOTEL_FACILITIES: FacilityItem[] = [
+  {
+    id: 'ac-rooms',
+    title: 'AC Rooms',
+    description: 'Clean, cool air-conditioned rooms for a comfortable and restful stay.',
+    iconName: 'Snowflake',
+    group: 'Hospitality & Comfort',
+  },
+  {
+    id: 'non-ac-rooms',
+    title: 'Non-AC Rooms',
+    description: 'Neat, well-ventilated non-AC rooms for budget-friendly family and guest stays.',
+    iconName: 'Fan',
+    group: 'Hospitality & Comfort',
+  },
+  {
+    id: 'family-friendly',
+    title: 'Family-Friendly Accommodation',
+    description: 'Peaceful and welcoming rooms suited for families, wedding guests, and business travelers.',
+    iconName: 'BedDouble',
+    group: 'Hospitality & Comfort',
+  },
+  {
+    id: 'spacious-banquet-hall',
+    title: 'Spacious Banquet Hall',
+    description: 'Well-decorated indoor banquet hall for weddings, receptions, parties, and office events.',
+    iconName: 'Building2',
+    group: 'Venue & Events',
+  },
+  {
+    id: 'ample-parking',
+    title: 'Ample Parking Space',
+    description: 'Plenty of parking space so your guests can arrive and park without hassle.',
+    iconName: 'Car',
+    group: 'Hospitality & Comfort',
+  },
+  {
+    id: 'power-backup',
+    title: '24/7 Power Backup',
+    description: 'Continuous electricity backup to keep rooms, lights, and celebrations running smoothly.',
+    iconName: 'Zap',
+    group: 'Hospitality & Comfort',
+  },
+  {
+    id: 'catering-support',
+    title: 'Catering Support',
+    description: 'Dedicated food and catering assistance planned to match your event and guest count.',
+    iconName: 'UtensilsCrossed',
+    group: 'Hospitality & Comfort',
+  },
+  {
+    id: 'friendly-staff',
+    title: 'Friendly Staff',
+    description: 'Polite and helpful staff ready to assist guests for a hassle-free occasion.',
+    iconName: 'HeartHandshake',
+    group: 'Media & Coordination',
   },
 ];
 
