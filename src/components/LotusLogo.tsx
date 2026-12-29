@@ -130,61 +130,63 @@ export const LotusHorizontalLockup: React.FC<LotusHorizontalLockupProps> = ({
 
   const iconClass =
     size === 'hero'
-      ? 'w-[54px] h-[54px] sm:w-[64px] sm:h-[64px] md:w-[74px] md:h-[74px] lg:w-[82px] lg:h-[82px]'
+      ? 'w-[40px] h-[40px] min-[380px]:w-[48px] min-[380px]:h-[48px] sm:w-[64px] sm:h-[64px] md:w-[74px] md:h-[74px] lg:w-[82px] lg:h-[82px]'
       : size === 'showcase'
-        ? 'w-12 h-12 sm:w-14 sm:h-14'
+        ? 'w-10 h-10 min-[380px]:w-12 min-[380px]:h-12 sm:w-14 sm:h-14'
         : size === 'footer'
-          ? 'w-10 h-10 sm:w-11 sm:h-11'
+          ? 'w-9 h-9 sm:w-11 sm:h-11'
           : size === 'header-mobile'
-            ? 'w-8 h-8 sm:w-9 sm:h-9'
+            ? 'w-7 h-7 min-[380px]:w-8 min-[380px]:h-8 sm:w-9 sm:h-9'
             : size === 'compact'
-              ? 'w-9 h-9'
+              ? 'w-8 h-8'
               : 'w-9 h-9 md:w-10 md:h-10';
 
   const gapClass =
     size === 'hero'
-      ? 'gap-3.5 sm:gap-4 md:gap-[18px] lg:gap-5'
+      ? 'gap-2.5 min-[380px]:gap-3.5 sm:gap-4 md:gap-[18px] lg:gap-5'
       : size === 'showcase'
-        ? 'gap-3 sm:gap-3.5'
+        ? 'gap-2.5 sm:gap-3.5'
         : size === 'footer'
-          ? 'gap-3'
-          : 'gap-2 sm:gap-2.5';
+          ? 'gap-2.5 sm:gap-3'
+          : size === 'header-mobile' || size === 'compact'
+            ? 'gap-1.5 min-[380px]:gap-2 sm:gap-2.5'
+            : 'gap-2 sm:gap-2.5';
 
   const titleClass =
     size === 'hero'
-      ? 'text-[22px] sm:text-[28px] md:text-[34px] lg:text-[39px] tracking-[0.12em] sm:tracking-[0.14em]'
+      ? 'text-[clamp(1.05rem,5vw,2.45rem)] tracking-[0.08em] min-[400px]:tracking-[0.11em] sm:tracking-[0.14em]'
       : size === 'showcase'
-        ? 'text-[21px] sm:text-[25px] tracking-[0.14em]'
+        ? 'text-[clamp(1rem,4.6vw,1.5625rem)] tracking-[0.1em] sm:tracking-[0.14em]'
         : size === 'footer'
-          ? 'text-[17px] sm:text-[19px] tracking-[0.13em]'
+          ? 'text-[15.5px] sm:text-[19px] tracking-[0.11em] sm:tracking-[0.13em]'
           : size === 'header-mobile'
-            ? 'text-[13px] min-[400px]:text-[14px] sm:text-[15px] tracking-[0.11em]'
+            ? 'text-[11.5px] min-[360px]:text-[12.5px] min-[400px]:text-[14px] sm:text-[15px] tracking-[0.07em] min-[380px]:tracking-[0.1em]'
             : size === 'compact'
-              ? 'text-[13.5px] tracking-[0.11em]'
+              ? 'text-[12.5px] tracking-[0.09em]'
               : 'text-[15px] md:text-[17px] tracking-[0.13em]';
 
   const subtitleClass =
     size === 'hero'
-      ? 'mt-1.5 sm:mt-2 text-[9.5px] sm:text-[11.5px] md:text-[13px] lg:text-[14.5px] tracking-[0.18em] sm:tracking-[0.21em]'
+      ? 'mt-1 min-[380px]:mt-1.5 sm:mt-2 text-[clamp(0.45rem,2vw,0.9rem)] tracking-[0.1em] min-[400px]:tracking-[0.15em] sm:tracking-[0.21em]'
       : size === 'showcase'
-        ? 'mt-1.5 text-[10px] sm:text-[11px] tracking-[0.2em]'
+        ? 'mt-1 sm:mt-1.5 text-[clamp(0.48rem,1.9vw,0.6875rem)] tracking-[0.14em] sm:tracking-[0.2em]'
         : size === 'footer'
-          ? 'mt-1 text-[8.5px] sm:text-[9px] tracking-[0.18em]'
+          ? 'mt-1 text-[8px] sm:text-[9px] tracking-[0.15em] sm:tracking-[0.18em]'
           : size === 'header-mobile'
-            ? 'mt-0.5 text-[6.5px] min-[400px]:text-[7px] sm:text-[7.5px] tracking-[0.14em]'
+            ? 'mt-0.5 text-[5.8px] min-[360px]:text-[6.4px] min-[400px]:text-[7px] sm:text-[7.5px] tracking-[0.08em] min-[380px]:tracking-[0.13em]'
             : size === 'compact'
-              ? 'mt-0.5 text-[6.8px] tracking-[0.14em]'
+              ? 'mt-0.5 text-[6.2px] tracking-[0.11em]'
               : 'mt-1 text-[8px] md:text-[8.5px] tracking-[0.18em]';
 
   const flourishMargin =
     size === 'hero'
-      ? 'mt-1.5 sm:mt-2'
+      ? 'mt-1 min-[380px]:mt-1.5 sm:mt-2'
       : size === 'header-mobile' || size === 'compact'
         ? 'mt-0.5'
         : 'mt-1';
 
   const flourishHeight =
-    size === 'hero' ? 'h-[8px] sm:h-[9px] md:h-[10px]' : 'h-[6px]';
+    size === 'hero' ? 'h-[6px] min-[380px]:h-[8px] sm:h-[9px] md:h-[10px]' : 'h-[6px]';
 
   const mainGoldGradient =
     tone === 'light'
@@ -199,7 +201,7 @@ export const LotusHorizontalLockup: React.FC<LotusHorizontalLockupProps> = ({
       : 'border border-[#C29B59] ring-1 ring-[#D8B67A]/35 bg-[#FEE7C7] shadow-[0_3px_10px_rgba(44,38,34,0.16)]';
 
   return (
-    <span className={`inline-flex items-center ${gapClass} shrink-0 select-none ${className}`}>
+    <span className={`inline-flex items-center max-w-full ${gapClass} shrink-0 select-none ${className}`}>
       <span
         className={`${iconClass} aspect-square shrink-0 overflow-hidden rounded-[2px] ${emblemBorderClass} flex items-center justify-center p-[1px]`}
       >
@@ -218,7 +220,7 @@ export const LotusHorizontalLockup: React.FC<LotusHorizontalLockupProps> = ({
           />
         )}
       </span>
-      <span className="flex flex-col items-start text-left leading-none">
+      <span className="flex flex-col items-start text-left leading-none min-w-0">
         <span
           className={`font-display font-medium uppercase whitespace-nowrap ${mainGoldGradient} ${titleClass} ${
             tone === 'light'

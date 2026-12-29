@@ -23,9 +23,9 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ onNavigate }) => {
       />
 
       <section className="bg-[#F7F3EC] py-20 lg:py-24">
-        <div className="max-w-[1200px] mx-auto px-6 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left: Validated WhatsApp Inquiry Form */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             <InquiryForm
               idPrefix="query"
               heading="Write Your Inquiry"
@@ -34,8 +34,8 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Right: Quick Answers & Booking Shortcut */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-[#FFFFFF] border border-[#8F7C6D]/25 p-7 sm:p-8">
+          <div className="lg:col-span-5 space-y-6 min-w-0">
+            <div className="bg-[#FFFFFF] border border-[#8F7C6D]/25 p-5 sm:p-7 lg:p-8">
               <p className="text-xs tracking-[0.18em] uppercase text-[#8F7C6D]">Quick Answers</p>
               <h2 className="mt-2 font-display text-2xl text-[#2C2622] mb-5">Common Questions</h2>
               <div className="divide-y divide-[#8F7C6D]/20">
@@ -68,7 +68,7 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="bg-[#2C2622] text-[#F7F3EC] p-7 sm:p-8 border border-[#C8AD82]/22">
+            <div className="bg-[#2C2622] text-[#F7F3EC] p-5 sm:p-7 lg:p-8 border border-[#C8AD82]/22">
               <h3 className="font-display text-2xl text-[#F7F3EC]">Want to Book a Date?</h3>
               <p className="mt-2.5 text-sm leading-relaxed text-[#E8DFD2]/80">
                 Go to our 4-step Booking page for Room Booking or Banquet Hall Booking and send

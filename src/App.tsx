@@ -29,6 +29,7 @@ import { QueriesPage } from './pages/QueriesPage';
 import { RoomsPage } from './pages/RoomsPage';
 import { WeddingsPage } from './pages/WeddingsPage';
 import type { EnquiryPrefill, RouteId } from './types';
+import { setupMobilePinchZoomGuard } from './utils/mobileViewport';
 
 const VALID_ROUTES: RouteId[] = [
   'home',
@@ -88,6 +89,8 @@ export default function App() {
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
+
+  useEffect(() => setupMobilePinchZoomGuard(), []);
 
   useEffect(() => {
     document.title = ROUTE_TITLES[route];
@@ -188,14 +191,14 @@ export default function App() {
         onNavigate={navigate}
       />
 
-      <div className="lg:pl-[238px] min-h-screen flex flex-col">
+      <div className="lg:pl-[238px] min-h-screen flex flex-col min-w-0 w-full">
         <Header
           currentRoute={route}
           isMenuOpen={mobileMenuOpen}
           onNavigate={navigate}
           onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
         />
-        <main className="flex-1">{renderPage()}</main>
+        <main className="flex-1 min-w-0 w-full">{renderPage()}</main>
         <Footer onNavigate={navigate} />
       </div>
 

@@ -25,7 +25,7 @@ export const GalleryPage: React.FC = () => {
       />
 
       <section className="bg-[#F7F3EC] py-20 lg:py-28">
-        <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10">
           {/* Category filter bar */}
           <div
             role="tablist"

@@ -38,16 +38,18 @@ export const WeddingsPage: React.FC<WeddingsPageProps> = ({ onNavigate }) => {
               <Reveal
                 key={banner.id}
                 delayMs={idx * 70}
-                className="group relative aspect-[16/10] overflow-hidden border border-[#C8AD82]/25"
+                className="group relative min-h-[260px] sm:min-h-0 sm:aspect-[16/10] overflow-hidden border border-[#C8AD82]/25 flex flex-col justify-end"
               >
-                <BrandImage
-                  mediaKey={banner.imageKey}
-                  alt={banner.imageAlt}
-                  className="w-full h-full"
-                  imgClassName="transition-transform duration-700 group-hover:scale-[1.04]"
-                  overlayClassName="absolute inset-0 bg-gradient-to-t from-[#1B1714]/92 via-[#2C2622]/45 to-[#1B1714]/20"
-                />
-                <div className="absolute inset-0 p-7 sm:p-9 flex flex-col justify-end">
+                <div className="absolute inset-0">
+                  <BrandImage
+                    mediaKey={banner.imageKey}
+                    alt={banner.imageAlt}
+                    className="w-full h-full"
+                    imgClassName="transition-transform duration-700 group-hover:scale-[1.04]"
+                    overlayClassName="absolute inset-0 bg-gradient-to-t from-[#1B1714]/92 via-[#2C2622]/52 to-[#1B1714]/24"
+                  />
+                </div>
+                <div className="relative z-10 p-5 sm:p-7 lg:p-9 flex flex-col justify-end">
                   <p className="text-[11px] tracking-[0.24em] uppercase text-[#DBC49C]">
                     {BRAND.fullName}
                   </p>
@@ -86,7 +88,7 @@ export const WeddingsPage: React.FC<WeddingsPageProps> = ({ onNavigate }) => {
             {WEDDING_EVENTS.map((evt) => (
               <div
                 key={evt.id}
-                className="p-8 sm:p-9 border-r border-b border-[#2C2622]/12 flex flex-col justify-between gap-5"
+                className="p-6 sm:p-8 lg:p-9 border-r border-b border-[#2C2622]/12 flex flex-col justify-between gap-5"
               >
                 <div>
                   <p className="text-xs text-[#C8AD82]">

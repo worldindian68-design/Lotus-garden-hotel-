@@ -114,7 +114,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       {/* Vertical Desktop Sidebar Rail with Official Logo Centered in the Middle */}
       <aside
         aria-label="Vertical side navigation"
-        className="hidden lg:flex fixed top-0 left-0 bottom-0 z-40 w-[238px] bg-[#241F1B] border-r border-[#C8AD82]/22 flex-col justify-between py-4 px-3.5 text-[#F7F3EC] overflow-y-auto"
+        className="hidden lg:flex fixed top-0 left-0 bottom-0 z-40 w-[238px] bg-[#241F1B] border-r border-[#C8AD82]/22 flex-col justify-between py-4 px-3 text-[#F7F3EC] overflow-y-auto overscroll-contain overflow-x-hidden"
       >
         {/* Top Navigation Group */}
         <nav aria-label="Primary side navigation" className="space-y-1">
@@ -122,11 +122,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         </nav>
 
         {/* Official Brand Logo Prominently Centered in the Middle */}
-        <div className="my-3 py-4 px-2 border-y border-[#C8AD82]/25 flex flex-col items-center justify-center text-center shrink-0">
+        <div className="my-3 py-4 px-1 border-y border-[#C8AD82]/25 flex flex-col items-center justify-center text-center shrink-0 max-w-full overflow-hidden">
           <button
             type="button"
             onClick={() => handleSelect('home')}
-            className="w-full flex flex-col items-center justify-center cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-4"
+            className="w-full max-w-full flex flex-col items-center justify-center cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-4"
             aria-label={`${BRAND.fullName} — Home`}
           >
             <LotusLogo variant="compact" tone="light" />
@@ -203,7 +203,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         />
         <aside
           aria-label="Mobile side navigation"
-          className={`absolute top-0 left-0 bottom-0 w-[min(310px,86vw)] bg-[#241F1B] border-r border-[#C8AD82]/25 flex flex-col justify-between py-5 px-4 overflow-y-auto transition-transform duration-250 ease-out text-[#F7F3EC] ${
+          className={`absolute top-0 left-0 bottom-0 w-[min(310px,86vw)] bg-[#241F1B] border-r border-[#C8AD82]/25 flex flex-col justify-between py-5 px-4 overflow-y-auto overscroll-contain transition-transform duration-250 ease-out text-[#F7F3EC] ${
             open ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

@@ -125,21 +125,21 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-            <div className="p-12 bg-[#2C2622] flex flex-col items-center justify-center text-center min-h-[240px]">
+            <div className="p-6 sm:p-10 lg:p-12 bg-[#2C2622] flex flex-col items-center justify-center text-center min-h-[200px] sm:min-h-[240px] min-w-0 overflow-hidden">
               <LotusLogo variant="stacked" tone="light" />
-              <p className="mt-6 text-[11px] tracking-[0.16em] uppercase text-[#DBC49C]/75">
+              <p className="mt-5 sm:mt-6 text-[11px] tracking-[0.16em] uppercase text-[#DBC49C]/75">
                 Primary Stacked Emblem · Architectural Umber
               </p>
             </div>
-            <div className="p-12 bg-[#F7F3EC] border border-[#2C2622]/12 flex flex-col items-center justify-center text-center min-h-[240px]">
+            <div className="p-6 sm:p-10 lg:p-12 bg-[#F7F3EC] border border-[#2C2622]/12 flex flex-col items-center justify-center text-center min-h-[200px] sm:min-h-[240px] min-w-0 overflow-hidden">
               <LotusLogo variant="stacked" tone="dark" />
-              <p className="mt-6 text-[11px] tracking-[0.16em] uppercase text-[#5C4E43]/75">
+              <p className="mt-5 sm:mt-6 text-[11px] tracking-[0.16em] uppercase text-[#5C4E43]/75">
                 Alternate Stacked Emblem · Ivory Ground
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
             {[
               { name: 'Dark Architectural Umber', hex: '#2C2622', lightText: true },
               { name: 'Dusty Taupe', hex: '#8F7C6D', lightText: true },

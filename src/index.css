@@ -33,17 +33,26 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     font-family: var(--font-body);
     background-color: var(--ivory);
     color: var(--ink);
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-wrap: break-word;
+    min-height: 100%;
     font-family: var(--font-body);
     background-color: var(--ivory);
     color: var(--ink);
+  }
+
+  img,
+  video {
+    max-width: 100%;
   }
 
   h1,
@@ -52,6 +61,7 @@
   h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   button,
@@ -61,6 +71,34 @@
   textarea {
     outline-color: var(--champagne);
   }
+}
+
+/* Proportional scaling for large desktop monitors and Smart TV screens */
+@media (min-width: 1920px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+/* Mobile-phone-only pinch-to-zoom prevention (preserves scrolling, tablet layout, and desktop Ctrl+/− zoom) */
+html[data-device="mobile"],
+html[data-device="mobile"] body {
+  touch-action: pan-x pan-y;
+}
+
+html[data-device="mobile"] button,
+html[data-device="mobile"] a {
+  touch-action: manipulation;
+}
+
+html[data-device="mobile"] .gm-style {
+  touch-action: auto;
 }
 
 /* Unified warm dusty taupe, beige & champagne photo grading */

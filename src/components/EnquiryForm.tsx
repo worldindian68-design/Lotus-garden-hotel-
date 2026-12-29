@@ -1273,7 +1273,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             {bookingFields.map(([label, val]) => (
               <div
                 key={label}
-                className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm"
+                className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm min-w-0"
               >
                 <dt
                   className={`text-xs uppercase tracking-[0.08em] ${
@@ -1282,7 +1282,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
                 >
                   {label}
                 </dt>
-                <dd className="sm:text-right break-words max-w-md tabular-nums">{val}</dd>
+                <dd className="sm:text-right break-words min-w-0 max-w-md tabular-nums">{val}</dd>
               </div>
             ))}
           </dl>
@@ -1356,7 +1356,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               </button>
             </div>
             <pre
-              className={`whitespace-pre-wrap font-body text-xs sm:text-[13px] leading-relaxed ${
+              className={`whitespace-pre-wrap break-words overflow-x-auto max-w-full font-body text-xs sm:text-[13px] leading-relaxed ${
                 isDark ? 'text-[#F7F3EC]/90' : 'text-[#25201D]/88'
               }`}
             >

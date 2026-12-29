@@ -20,7 +20,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
   mediaAlt = BRAND.fullName,
 }) => {
   return (
-    <section className="relative bg-[#2C2622] text-[#F7F3EC] pt-32 pb-20 lg:pt-36 lg:pb-24 overflow-hidden">
+    <section className="relative bg-[#2C2622] text-[#F7F3EC] pt-24 pb-14 sm:pt-28 sm:pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
       {mediaKey ? (
         <div className="absolute inset-0">
           <BrandImage
@@ -38,17 +38,17 @@ export const PageHero: React.FC<PageHeroProps> = ({
         />
       )}
 
-      <div className="relative z-10 max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-10 text-center">
+      <div className="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 text-center">
         <div className="flex flex-col items-center">
-          <LotusEmblem className="w-11 h-8 mb-5 opacity-95" color="#DBC49C" />
+          <LotusEmblem className="w-11 h-8 mb-4 sm:mb-5 opacity-95" color="#DBC49C" />
           <p className="text-[11px] sm:text-xs tracking-[0.22em] uppercase text-[#DBC49C]">
             {eyebrow}
           </p>
-          <div className="w-12 h-px bg-[#C8AD82]/75 my-5 animate-gold-line" />
-          <h1 className="font-display text-[clamp(2rem,3.8vw,3.35rem)] leading-[1.14] font-medium max-w-3xl text-[#F7F3EC]">
+          <div className="w-12 h-px bg-[#C8AD82]/75 my-4 sm:my-5 animate-gold-line" />
+          <h1 className="font-display text-[clamp(1.75rem,3.8vw,3.35rem)] leading-[1.14] font-medium max-w-3xl text-[#F7F3EC] break-words">
             {title}
           </h1>
-          <p className="mt-5 text-[15px] sm:text-base leading-relaxed text-[#E8DFD2]/85 max-w-2xl">
+          <p className="mt-4 sm:mt-5 text-[14.5px] sm:text-base leading-relaxed text-[#E8DFD2]/85 max-w-2xl">
             {description}
           </p>
         </div>

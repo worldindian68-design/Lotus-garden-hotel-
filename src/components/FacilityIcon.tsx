@@ -15,6 +15,7 @@ import {
   Users,
   UtensilsCrossed,
   Video,
+  Wifi,
   Wind,
   Wine,
   Zap,
@@ -40,6 +41,7 @@ const ICON_MAP: Record<FacilityItem['iconName'], React.ComponentType<{ className
   Fan,
   Zap,
   HeartHandshake,
+  Wifi,
 };
 
 export const FacilityIcon: React.FC<{

@@ -85,7 +85,8 @@ export interface FacilityItem {
     | 'Snowflake'
     | 'Fan'
     | 'Zap'
-    | 'HeartHandshake';
+    | 'HeartHandshake'
+    | 'Wifi';
   group: 'Venue & Events' | 'Hospitality & Comfort' | 'Media & Coordination';
 }
 

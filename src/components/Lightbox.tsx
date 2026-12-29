@@ -42,7 +42,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
-      className="fixed inset-0 z-50 bg-[#1B1714]/95 flex flex-col justify-between p-4 sm:p-8"
+      className="fixed inset-0 z-50 bg-[#1B1714]/95 flex flex-col justify-between p-3 sm:p-6 lg:p-8"
       onClick={onClose}
     >
       <div
@@ -72,17 +72,17 @@ export const Lightbox: React.FC<LightboxProps> = ({
           type="button"
           onClick={() => onSelect((activeIndex - 1 + items.length) % items.length)}
           aria-label="Previous image"
-          className="absolute left-0 sm:left-3 z-10 w-11 h-11 bg-[#2C2622]/90 border border-[#C8AD82]/40 text-[#F7F3EC] hover:border-[#DBC49C] hover:text-[#DBC49C] inline-flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute left-0 sm:left-3 z-10 w-9 h-9 sm:w-11 sm:h-11 bg-[#2C2622]/90 border border-[#C8AD82]/40 text-[#F7F3EC] hover:border-[#DBC49C] hover:text-[#DBC49C] inline-flex items-center justify-center transition-colors cursor-pointer"
         >
-          <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
         </button>
 
-        <div className="w-full h-full max-h-[72vh] flex items-center justify-center px-12 sm:px-16">
+        <div className="w-full h-full max-h-[64vh] sm:max-h-[72vh] flex items-center justify-center px-10 sm:px-16">
           <BrandImage
             mediaKey={item.imageKey}
             alt={item.imageAlt}
             objectPosition={item.imagePosition}
-            className="w-full h-full max-h-[72vh] aspect-[16/10]"
+            className="w-full max-h-[64vh] sm:max-h-[72vh] aspect-[16/10]"
           />
         </div>
 
@@ -90,9 +90,9 @@ export const Lightbox: React.FC<LightboxProps> = ({
           type="button"
           onClick={() => onSelect((activeIndex + 1) % items.length)}
           aria-label="Next image"
-          className="absolute right-0 sm:right-3 z-10 w-11 h-11 bg-[#2C2622]/90 border border-[#C8AD82]/40 text-[#F7F3EC] hover:border-[#DBC49C] hover:text-[#DBC49C] inline-flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute right-0 sm:right-3 z-10 w-9 h-9 sm:w-11 sm:h-11 bg-[#2C2622]/90 border border-[#C8AD82]/40 text-[#F7F3EC] hover:border-[#DBC49C] hover:text-[#DBC49C] inline-flex items-center justify-center transition-colors cursor-pointer"
         >
-          <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.5} />
         </button>
       </div>
 

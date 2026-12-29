@@ -35,7 +35,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   return (
     <div>
       {/* 01. FULL-SCREEN OPENING HERO */}
-      <section className="relative min-h-[92vh] lg:min-h-screen flex items-center justify-center bg-[#241F1B] text-[#F7F3EC] overflow-hidden">
+      <section className="relative min-h-[92svh] lg:min-h-[100svh] flex flex-col justify-between items-center bg-[#241F1B] text-[#F7F3EC] overflow-hidden">
         <div className="absolute inset-0">
           <BrandImage
             mediaKey="heroBanquet"
@@ -52,11 +52,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1020px] mx-auto px-5 sm:px-8 pt-28 pb-24 text-center flex flex-col items-center">
-          <div className="animate-fade-up flex flex-col items-center w-full">
+        <div className="relative z-10 flex-1 w-full max-w-[1020px] mx-auto px-4 sm:px-8 pt-24 sm:pt-28 pb-10 flex flex-col items-center justify-center text-center">
+          <div className="animate-fade-up flex flex-col items-center w-full min-w-0">
             <LotusHorizontalLockup size="hero" />
-            <div className="flex items-center gap-3 my-7 animate-gold-line">
-              <span className="w-12 sm:w-16 h-px bg-[#C8AD82]/75" aria-hidden="true" />
+            <div className="flex items-center gap-3 my-6 sm:my-7 animate-gold-line">
+              <span className="w-10 sm:w-16 h-px bg-[#C8AD82]/75" aria-hidden="true" />
               <span className="w-1.5 h-1.5 rotate-45 bg-[#C98E8A]/90" aria-hidden="true" />
               <span className="w-12 sm:w-16 h-px bg-[#C8AD82]/75" aria-hidden="true" />
             </div>
@@ -119,7 +119,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             el?.scrollIntoView({ behavior: 'smooth' });
           }}
           aria-label="Scroll down to read more"
-          className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-[#DBC49C]/85 hover:text-[#F7F3EC] transition-colors cursor-pointer"
+          className="relative z-10 mb-6 sm:mb-7 flex flex-col items-center gap-1.5 text-[#DBC49C]/85 hover:text-[#F7F3EC] transition-colors cursor-pointer shrink-0"
         >
           <span className="text-[10px] tracking-[0.22em] uppercase">Scroll Down</span>
           <ChevronDown className="w-4 h-4 animate-scroll-cue" strokeWidth={1.5} />
@@ -128,7 +128,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
       {/* 02. ABOUT EDITORIAL SPLIT */}
       <section id="about-preview" className="bg-[#F7F3EC] py-20 lg:py-28">
-        <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
             <Reveal className="lg:col-span-6">
               <div className="h-full min-h-[340px] lg:min-h-[520px] overflow-hidden group">
@@ -226,7 +226,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="p-7 sm:p-9 flex flex-col flex-1 justify-between">
+              <div className="p-5 sm:p-7 lg:p-9 flex flex-col flex-1 justify-between">
                 <div>
                   <p className="text-xs text-[#C8AD82] tracking-[0.1em]">
                     <span className="tabular-nums">{VENUE_CATEGORIES[0].index}.</span>{' '}
@@ -297,7 +297,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                         {venue.description}
                       </p>
                     </div>
-                    <div className="mt-5 pt-4 border-t border-[#2C2622]/10 flex items-center justify-between gap-4">
+                    <div className="mt-5 pt-4 border-t border-[#2C2622]/10 flex flex-wrap items-center justify-between gap-3">
                       <span className="text-xs text-[#5C4E43]">{venue.capacityLabel}</span>
                       <button
                         type="button"
@@ -343,16 +343,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               <Reveal
                 key={banner.id}
                 delayMs={idx * 70}
-                className="group relative aspect-[16/10] overflow-hidden border border-[#C8AD82]/25"
+                className="group relative min-h-[260px] sm:min-h-0 sm:aspect-[16/10] overflow-hidden border border-[#C8AD82]/25 flex flex-col justify-end"
               >
-                <BrandImage
-                  mediaKey={banner.imageKey}
-                  alt={banner.imageAlt}
-                  className="w-full h-full"
-                  imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  overlayClassName="absolute inset-0 bg-gradient-to-t from-[#1B1714]/92 via-[#2C2622]/45 to-[#1B1714]/20"
-                />
-                <div className="absolute inset-0 p-7 sm:p-9 flex flex-col justify-end">
+                <div className="absolute inset-0">
+                  <BrandImage
+                    mediaKey={banner.imageKey}
+                    alt={banner.imageAlt}
+                    className="w-full h-full"
+                    imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    overlayClassName="absolute inset-0 bg-gradient-to-t from-[#1B1714]/92 via-[#2C2622]/52 to-[#1B1714]/24"
+                  />
+                </div>
+                <div className="relative z-10 p-5 sm:p-7 lg:p-9 flex flex-col justify-end">
                   <p className="text-[11px] tracking-[0.24em] uppercase text-[#DBC49C]">
                     {banner.eyebrow}
                   </p>
@@ -379,7 +381,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
           {/* Curated list of celebrations */}
           <div className="border-t border-[#C8AD82]/20 pt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-6 gap-y-4 text-sm text-[#F7F3EC]/85 flex-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-5 sm:gap-x-6 gap-y-4 text-sm text-[#F7F3EC]/85 flex-1">
               {WEDDING_EVENTS.map((evt) => (
                 <div key={evt.id} className="leading-snug">
                   <span className="text-[11px] text-[#C8AD82] tabular-nums mr-1.5">
@@ -446,7 +448,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                       {room.description}
                     </p>
                   </div>
-                  <div className="mt-6 pt-5 border-t border-[#2C2622]/10 flex items-center justify-between gap-4">
+                  <div className="mt-6 pt-5 border-t border-[#2C2622]/10 flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() => onNavigate('rooms')}
@@ -596,16 +598,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               onClick={() => onNavigate('facilities')}
               className="inline-flex items-center gap-2 text-xs tracking-[0.14em] font-semibold uppercase text-[#2C2622] border-b border-[#C8AD82] pb-1.5 hover:text-[#5C4E43] transition-colors cursor-pointer whitespace-nowrap self-start md:self-auto"
             >
-              <span>See All 14 Services</span>
+              <span>See All 15 Services</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#2C2622]/12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#2C2622]/12">
             {KEY_HOTEL_FACILITIES.map((facility) => (
               <div
                 key={facility.id}
-                className="p-7 border-r border-b border-[#2C2622]/12 hover:bg-[#F7F3EC] transition-colors duration-200"
+                className="p-5 sm:p-7 border-r border-b border-[#2C2622]/12 hover:bg-[#F7F3EC] transition-colors duration-200"
               >
                 <FacilityIcon name={facility.iconName} className="w-6 h-6 text-[#C8AD82]" />
                 <h3 className="mt-5 font-display text-xl text-[#2C2622]">{facility.title}</h3>
@@ -694,7 +696,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             {TESTIMONIAL_PLACEHOLDERS.map((slot) => (
               <div
                 key={slot.id}
-                className="p-8 bg-[#F7F3EC] border border-[#2C2622]/12 flex flex-col justify-between min-h-[210px]"
+                className="p-6 sm:p-8 bg-[#F7F3EC] border border-[#2C2622]/12 flex flex-col justify-between min-h-[200px]"
               >
                 <div>
                   <p className="text-[11px] tracking-[0.18em] uppercase text-[#C8AD82]">
@@ -721,18 +723,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section className="bg-[#2C2622] text-[#F7F3EC] py-20 lg:py-28">
         <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <LotusEmblem className="w-11 h-9 mb-5" color="#C8AD82" />
               <p className="text-xs tracking-[0.2em] uppercase text-[#DBC49C]">Booking</p>
               <div className="w-12 h-px bg-[#C8AD82] my-5" />
-              <h2 className="font-display text-[clamp(2rem,3.3vw,2.9rem)] leading-[1.15] text-[#F7F3EC]">
+              <h2 className="font-display text-[clamp(1.85rem,3.3vw,2.9rem)] leading-[1.15] text-[#F7F3EC]">
                 Book Your Function in 4 Easy Steps
               </h2>
               <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#E8DFD2]/85">
                 {BOOKING_CTA_TEXT} Fill in your event details, check them once, and send your
                 message straight to {BRAND.fullName} on WhatsApp.
               </p>
-              <div className="mt-5 pt-5 border-t border-[#C8AD82]/22 text-xs text-[#DBC49C] leading-relaxed space-y-1.5">
+              <div className="mt-5 pt-5 border-t border-[#C8AD82]/22 text-xs text-[#DBC49C] leading-relaxed space-y-1.5 break-words">
                 <p>
                   WhatsApp Booking:{' '}
                   <a
@@ -764,7 +766,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 min-w-0">
               <EnquiryForm tone="dark" idPrefix="home-bk" />
             </div>
           </div>

@@ -24,9 +24,9 @@ export const EnquirePage: React.FC<EnquirePageProps> = ({ prefill, onNavigate })
       />
 
       <section className="bg-[#F7F3EC] py-20 lg:py-24">
-        <div className="max-w-[1180px] mx-auto px-6 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-4 space-y-6">
-            <div className="p-8 bg-[#2C2622] text-[#F7F3EC] flex flex-col items-start border border-[#C8AD82]/22">
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="lg:col-span-4 space-y-6 min-w-0">
+            <div className="p-5 sm:p-8 bg-[#2C2622] text-[#F7F3EC] flex flex-col items-start border border-[#C8AD82]/22 min-w-0 overflow-hidden">
               <LotusLogo variant="footer" tone="light" />
               <div className="w-12 h-px bg-[#C8AD82] my-6" />
               <h2 className="font-display text-2xl text-[#F7F3EC]">4 Easy Steps</h2>
@@ -50,13 +50,13 @@ export const EnquirePage: React.FC<EnquirePageProps> = ({ prefill, onNavigate })
               </ol>
 
               <dl className="mt-6 pt-6 border-t border-[#C8AD82]/20 w-full space-y-2.5 text-xs text-[#E8DFD2]/78">
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-[#DBC49C]">WhatsApp Booking</dt>
                   <dd className="text-right tabular-nums">
                     {hasWhatsApp ? `+91 ${CONTACT_INFO.whatsapp}` : 'Coming Soon'}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-[#DBC49C]">Alternate Contact</dt>
                   <dd className="text-right tabular-nums">
                     <a
@@ -67,13 +67,13 @@ export const EnquirePage: React.FC<EnquirePageProps> = ({ prefill, onNavigate })
                     </a>
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-[#DBC49C]">Price</dt>
                   <dd className="text-right">
                     {PAYMENT_CONFIG.verifiedPriceDisplay.trim() || 'Told after checking date'}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                   <dt className="text-[#DBC49C]">Confirmation</dt>
                   <dd className="text-right">Only after hotel confirms</dd>
                 </div>
@@ -91,7 +91,7 @@ export const EnquirePage: React.FC<EnquirePageProps> = ({ prefill, onNavigate })
             </div>
           </div>
 
-          <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#8F7C6D]/25 p-7 sm:p-10">
+          <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#8F7C6D]/25 p-5 sm:p-7 lg:p-10 min-w-0">
             <EnquiryForm prefill={prefill} tone="light" idPrefix="page-bk" />
           </div>
         </div>

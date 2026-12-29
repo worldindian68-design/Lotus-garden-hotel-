@@ -161,7 +161,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const errorCount = Object.keys(shownErrors).length;
 
   return (
-    <div className="bg-[#FFFFFF] border border-[#8F7C6D]/25 p-7 sm:p-10">
+    <div className="bg-[#FFFFFF] border border-[#8F7C6D]/25 p-5 sm:p-7 lg:p-10 min-w-0">
       <div className="mb-7 pb-5 border-b border-[#8F7C6D]/20">
         <p className="text-xs tracking-[0.18em] uppercase text-[#8F7C6D]">WhatsApp Inquiry</p>
         <h2 className="mt-2 font-display text-3xl text-[#2C2622]">{heading}</h2>
@@ -383,7 +383,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
                 <span>{copied ? 'Copied' : 'Copy Text'}</span>
               </button>
             </div>
-            <pre className="whitespace-pre-wrap font-body text-xs leading-relaxed text-[#25201D]/88">
+            <pre className="whitespace-pre-wrap break-words overflow-x-auto max-w-full font-body text-xs leading-relaxed text-[#25201D]/88">
               {formattedMessage}
             </pre>
           </div>
@@ -394,9 +394,9 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             <button
               type="button"
               disabled
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#C8AD82]/45 text-[#241F1B]/75 text-xs tracking-[0.14em] uppercase font-semibold cursor-not-allowed min-h-[46px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 bg-[#C8AD82]/45 text-[#241F1B]/75 text-xs tracking-[0.12em] sm:tracking-[0.14em] uppercase font-semibold cursor-not-allowed min-h-[46px] text-center"
             >
-              <MessageCircle className="w-4 h-4" strokeWidth={1.8} />
+              <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span>SEND INQUIRY VIA WHATSAPP</span>
             </button>
           ) : isFormValid ? (
@@ -406,7 +406,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
               rel="noopener noreferrer"
               onClick={handleWhatsAppLinkClick}
               aria-disabled={coolingDown}
-              className={`inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#C8AD82] text-[#241F1B] text-xs tracking-[0.14em] uppercase font-semibold transition-colors min-h-[46px] ${
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 bg-[#C8AD82] text-[#241F1B] text-xs tracking-[0.12em] sm:tracking-[0.14em] uppercase font-semibold transition-colors min-h-[46px] text-center ${
                 coolingDown ? 'opacity-75 pointer-events-none' : 'hover:bg-[#DBC49C]'
               }`}
             >
@@ -416,7 +416,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
           ) : (
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#C8AD82] text-[#241F1B] text-xs tracking-[0.14em] uppercase font-semibold hover:bg-[#DBC49C] transition-colors cursor-pointer min-h-[46px]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 bg-[#C8AD82] text-[#241F1B] text-xs tracking-[0.12em] sm:tracking-[0.14em] uppercase font-semibold hover:bg-[#DBC49C] transition-colors cursor-pointer min-h-[46px] text-center"
             >
               <MessageCircle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span>SEND INQUIRY VIA WHATSAPP</span>

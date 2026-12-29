@@ -31,7 +31,7 @@ export const PrivacyPolicyPage: React.FC = () => (
 
         <div>
           <h2 className="font-display text-2xl text-[#2C2622] mb-3">3. Contact Us</h2>
-          <p>
+          <p className="break-words">
             For any privacy question, WhatsApp {BRAND.fullName} on {CONTACT_INFO.whatsapp}, call{' '}
             {CONTACT_INFO.alternatePhone}, or email {CONTACT_INFO.email}.
           </p>
@@ -183,7 +183,7 @@ export const DisclaimerPage: React.FC = () => (
 
         <div>
           <h2 className="font-display text-2xl text-[#2C2622] mb-3">3. Maps &amp; Social Links</h2>
-          <p>
+          <p className="break-words">
             WhatsApp Booking ({CONTACT_INFO.whatsapp}), Alternate Contact (
             {CONTACT_INFO.alternatePhone}), email ({CONTACT_INFO.email}), address (
             {CONTACT_INFO.fullAddress}), and interactive Google Maps directions are active. Map

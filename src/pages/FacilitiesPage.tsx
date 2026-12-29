@@ -42,11 +42,11 @@ export const FacilitiesPage: React.FC<FacilitiesPageProps> = ({ onNavigate }) =>
               Essential Comforts for Every Guest
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#2C2622]/12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#2C2622]/12">
             {KEY_HOTEL_FACILITIES.map((facility) => (
               <div
                 key={facility.id}
-                className="p-7 border-r border-b border-[#2C2622]/12 hover:bg-[#F7F3EC] transition-colors duration-200"
+                className="p-5 sm:p-7 border-r border-b border-[#2C2622]/12 hover:bg-[#F7F3EC] transition-colors duration-200"
               >
                 <FacilityIcon name={facility.iconName} className="w-6 h-6 text-[#C8AD82]" />
                 <h3 className="mt-5 font-display text-xl text-[#2C2622]">{facility.title}</h3>
@@ -94,7 +94,7 @@ export const FacilitiesPage: React.FC<FacilitiesPageProps> = ({ onNavigate }) =>
             {filtered.map((facility) => (
               <div
                 key={facility.id}
-                className="p-8 border-r border-b border-[#2C2622]/12 flex flex-col justify-between gap-4 hover:bg-[#F7F3EC]/65 transition-colors"
+                className="p-6 sm:p-8 border-r border-b border-[#2C2622]/12 flex flex-col justify-between gap-4 hover:bg-[#F7F3EC]/65 transition-colors"
               >
                 <div>
                   <FacilityIcon name={facility.iconName} className="w-6 h-6 text-[#C8AD82]" />
@@ -136,7 +136,7 @@ export const FacilitiesPage: React.FC<FacilitiesPageProps> = ({ onNavigate }) =>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 sm:gap-6">
             {DINING_CONCEPTS.map((item) => (
               <div
                 key={item.index}

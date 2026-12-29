@@ -306,12 +306,12 @@ export const IndianTimeInput: React.FC<IndianTimeInputProps> = ({
         <div
           role="dialog"
           aria-label="Select time"
-          className={`mt-1.5 w-full border shadow-lg p-3.5 z-20 absolute left-0 right-0 ${popoverClass}`}
+          className={`mt-1.5 w-full border shadow-lg p-3 sm:p-3.5 z-20 absolute left-0 right-0 ${popoverClass}`}
         >
           <p className={`text-[11px] uppercase tracking-[0.12em] mb-2.5 ${isDark ? 'text-[#DBC49C]' : 'text-[#7A685A]'}`}>
             Select Hour, Minute &amp; AM/PM
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 min-w-0">
             <div>
               <label htmlFor={`${id}-hr`} className={`block text-[10px] uppercase mb-1 ${isDark ? 'text-[#B5A495]' : 'text-[#7A685A]'}`}>
                 Hour

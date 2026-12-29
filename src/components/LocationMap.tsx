@@ -204,7 +204,7 @@ const VerifiedMapCanvas: React.FC<VerifiedMapCanvasProps> = ({ onStatusChange })
 
   if (status === 'loading') {
     return (
-      <div className="h-[340px] sm:h-[420px] w-full bg-[#E8DFD2]/60 border border-[#8F7C6D]/25 flex flex-col items-center justify-center gap-3 text-[#5C4E43] px-6 text-center">
+      <div className="h-[280px] sm:h-[360px] lg:h-[420px] xl:h-[460px] w-full bg-[#E8DFD2]/60 border border-[#8F7C6D]/25 flex flex-col items-center justify-center gap-3 text-[#5C4E43] px-5 text-center">
         <Loader2 className="w-6 h-6 animate-spin text-[#C8AD82]" strokeWidth={1.6} />
         <p className="text-sm font-medium">Loading interactive map for Patna, Bihar – 800002…</p>
       </div>
@@ -213,7 +213,7 @@ const VerifiedMapCanvas: React.FC<VerifiedMapCanvasProps> = ({ onStatusChange })
 
   if (status === 'unverified' || !place) {
     return (
-      <div className="h-[340px] sm:h-[420px] w-full bg-[#E8DFD2]/55 border border-[#8F7C6D]/25 flex flex-col items-center justify-center gap-4 px-6 sm:px-10 text-center">
+      <div className="min-h-[280px] sm:min-h-[360px] lg:min-h-[420px] xl:min-h-[460px] py-8 w-full bg-[#E8DFD2]/55 border border-[#8F7C6D]/25 flex flex-col items-center justify-center gap-4 px-5 sm:px-10 text-center">
         <div className="w-12 h-12 rounded-full bg-[#2C2622] text-[#DBC49C] flex items-center justify-center">
           <MapPin className="w-5 h-5" strokeWidth={1.6} />
         </div>
@@ -255,7 +255,7 @@ const VerifiedMapCanvas: React.FC<VerifiedMapCanvasProps> = ({ onStatusChange })
 
   return (
     <div className="flex flex-col">
-      <div className="h-[340px] sm:h-[420px] w-full border border-[#8F7C6D]/25 overflow-hidden bg-[#E8DFD2]/40">
+      <div className="h-[280px] sm:h-[360px] lg:h-[420px] xl:h-[460px] w-full border border-[#8F7C6D]/25 overflow-hidden bg-[#E8DFD2]/40">
         <GoogleMap
           key={`${status}-${place.lat.toFixed(4)}-${place.lng.toFixed(4)}`}
           defaultCenter={{ lat: place.lat, lng: place.lng }}
@@ -280,7 +280,7 @@ const VerifiedMapCanvas: React.FC<VerifiedMapCanvasProps> = ({ onStatusChange })
 
               {infoOpen && marker && (
                 <InfoWindow anchor={marker} onCloseClick={() => setInfoOpen(false)}>
-                  <div className="p-1 max-w-[230px] text-[#25201D]">
+                  <div className="p-1 max-w-[min(230px,62vw)] text-[#25201D]">
                     <p className="font-semibold text-sm text-[#2C2622] leading-snug">
                       {BRAND.shortName}
                     </p>
@@ -344,11 +344,11 @@ export const LocationMap: React.FC<LocationMapProps> = ({ variant = 'section' })
   const content = (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       {/* Left: Address, Directions & Contact Actions */}
-      <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+      <div className="lg:col-span-5 flex flex-col justify-between space-y-6 min-w-0">
         <div>
           <p className="text-xs tracking-[0.2em] uppercase text-[#C8AD82]">Location &amp; Directions</p>
           <div className="w-12 h-px bg-[#C8AD82] my-4" />
-          <h2 className="font-display text-[clamp(1.85rem,3vw,2.6rem)] leading-[1.15] text-[#2C2622]">
+          <h2 className="font-display text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.15] text-[#2C2622]">
             Visit {BRAND.shortName} in Patna
           </h2>
           <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#25201D]/80">
@@ -356,7 +356,7 @@ export const LocationMap: React.FC<LocationMapProps> = ({ variant = 'section' })
           </p>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#8F7C6D]/25 p-6 sm:p-7 space-y-4">
+        <div className="bg-[#FFFFFF] border border-[#8F7C6D]/25 p-5 sm:p-6 lg:p-7 space-y-4">
           <div className="flex items-start gap-3">
             <MapPin className="w-5 h-5 text-[#C8AD82] shrink-0 mt-0.5" strokeWidth={1.6} />
             <div>
@@ -425,13 +425,13 @@ export const LocationMap: React.FC<LocationMapProps> = ({ variant = 'section' })
       </div>
 
       {/* Right: Interactive Google Map */}
-      <div className="lg:col-span-7">
+      <div className="lg:col-span-7 min-w-0">
         {apiKey ? (
           <APIProvider apiKey={apiKey} language="en" region="IN">
             <VerifiedMapCanvas onStatusChange={handleStatusChange} />
           </APIProvider>
         ) : (
-          <div className="h-[340px] sm:h-[420px] w-full bg-[#E8DFD2]/60 border border-[#8F7C6D]/25 flex flex-col items-center justify-center gap-4 px-6 sm:px-10 text-center">
+          <div className="min-h-[280px] sm:min-h-[360px] lg:min-h-[420px] xl:min-h-[460px] py-8 w-full bg-[#E8DFD2]/60 border border-[#8F7C6D]/25 flex flex-col items-center justify-center gap-4 px-5 sm:px-10 text-center">
             <div className="w-12 h-12 rounded-full bg-[#2C2622] text-[#DBC49C] flex items-center justify-center">
               <MapPin className="w-5 h-5" strokeWidth={1.6} />
             </div>
@@ -478,7 +478,7 @@ export const LocationMap: React.FC<LocationMapProps> = ({ variant = 'section' })
       id="location-map"
       className="bg-[#F7F3EC] py-20 lg:py-24 border-t border-[#2C2622]/8"
     >
-      <div className="max-w-[1320px] mx-auto px-6 sm:px-8 lg:px-10">{content}</div>
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10">{content}</div>
     </section>
   );
 };

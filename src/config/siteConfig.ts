@@ -54,7 +54,8 @@ export const CONTACT_INFO = {
   fullAddress: HOTEL_ADDRESS.full,
   googleMapsUrl: 'https://maps.app.goo.gl/i2HxHBDBVf8T4N9s8?g_st=aw',
   googleMapsDirectionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(HOTEL_ADDRESS.query)}`,
-  instagram: '',
+  instagram: 'https://www.instagram.com/lotus_garden.01/',
+  instagramHandle: '@lotus_garden.01',
   facebook: '',
 } as const;
 
@@ -578,10 +579,17 @@ export const KEY_HOTEL_FACILITIES: FacilityItem[] = [
     iconName: 'HeartHandshake',
     group: 'Media & Coordination',
   },
+  {
+    id: 'free-wifi',
+    title: 'Free Wi-Fi Available',
+    description: 'Complimentary high-speed Wi-Fi access for guests during stays and events.',
+    iconName: 'Wifi',
+    group: 'Hospitality & Comfort',
+  },
 ];
 
 /**
- * CONFIGURABLE FACILITIES & SERVICES (14 ITEMS)
+ * CONFIGURABLE FACILITIES & SERVICES (15 ITEMS)
  * Clearly treated as configurable offerings until verified by venue management.
  */
 export const FACILITIES: FacilityItem[] = [
@@ -682,6 +690,13 @@ export const FACILITIES: FacilityItem[] = [
     description: 'Open views and balanced lights for clear event video recording.',
     iconName: 'Video',
     group: 'Media & Coordination',
+  },
+  {
+    id: 'wifi',
+    title: 'Free Wi-Fi Available',
+    description: 'Complimentary Wi-Fi connectivity for comfortable stays and smooth event coordination.',
+    iconName: 'Wifi',
+    group: 'Hospitality & Comfort',
   },
 ];
 

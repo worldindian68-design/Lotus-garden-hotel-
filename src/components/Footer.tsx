@@ -24,10 +24,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="bg-[#211C19] text-[#F7F3EC] border-t border-[#C8AD82]/22">
       {/* PRIMARY: Hotel Branding, Navigation, Security & Legal */}
-      <div className="max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-10 pt-16 pb-12 lg:pt-20 lg:pb-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-10">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 pt-14 pb-12 lg:pt-20 lg:pb-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-10">
           {/* Hotel Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="sm:col-span-2 lg:col-span-4 space-y-5 min-w-0">
             <button
               type="button"
               onClick={() => onNavigate('home')}
@@ -151,11 +151,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           {/* Contact Details Column */}
-          <div className="lg:col-span-3">
+          <div className="sm:col-span-2 lg:col-span-3 min-w-0">
             <h3 className="text-xs font-body tracking-[0.18em] uppercase text-[#DBC49C] mb-5">
               Contact Details
             </h3>
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-3 text-sm min-w-0">
               <div>
                 <dt className="text-[11px] tracking-[0.12em] uppercase text-[#B5A495]">
                   Business Name
@@ -248,8 +248,38 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </a>
                 </dd>
               </div>
-              <div className="pt-1 flex flex-wrap items-center gap-3 text-xs text-[#B5A495]">
-                <span>Instagram: {instagram || CONTACT_FALLBACKS.instagram}</span>
+              <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#B5A495]">
+                {instagram ? (
+                  <a
+                    href={instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${BRAND.shortName} on Instagram (${CONTACT_INFO.instagramHandle})`}
+                    className="inline-flex items-center gap-2 text-[#F7F3EC]/90 hover:text-[#DBC49C] transition-colors group"
+                  >
+                    <span className="w-[18px] h-[18px] rounded-[5px] bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fdf497_5%,#fd5949_45%,#d6249f_60%,#285AEB_90%)] text-white inline-flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className="w-3 h-3"
+                      >
+                        <rect x="2.5" y="2.5" width="19" height="19" rx="5.2" />
+                        <circle cx="12" cy="12" r="4.3" />
+                        <circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none" />
+                      </svg>
+                    </span>
+                    <span className="font-medium tracking-[0.02em] underline underline-offset-4 decoration-[#C8AD82]/45 group-hover:decoration-[#DBC49C]">
+                      {CONTACT_INFO.instagramHandle}
+                    </span>
+                  </a>
+                ) : (
+                  <span>Instagram: {CONTACT_FALLBACKS.instagram}</span>
+                )}
                 <span aria-hidden="true">·</span>
                 <span>Facebook: {facebook || CONTACT_FALLBACKS.facebook}</span>
               </div>
@@ -289,7 +319,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
       {/* SECONDARY: Absolute Bottom Developer Credit (Separate from Hotel Branding) */}
       <div className="bg-[#060911] border-t border-slate-700/40 px-4 sm:px-8 lg:px-10 py-6">
-        <div className="max-w-[780px] mx-auto rounded-xl border border-slate-500/30 bg-gradient-to-b from-[#0A1120] to-[#070B14] px-5 sm:px-7 py-5 relative overflow-hidden">
+        <div className="max-w-[780px] mx-auto rounded-xl border border-slate-500/30 bg-gradient-to-b from-[#0A1120] to-[#070B14] px-4 sm:px-7 py-5 relative overflow-hidden">
           {/* Subtle circular decorative line */}
           <span
             aria-hidden="true"
@@ -306,7 +336,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 />
                 <span className="w-6 h-px bg-sky-400/45" aria-hidden="true" />
               </div>
-              <p className="text-sm sm:text-[15px] font-semibold tracking-[0.14em] text-slate-100 mt-1">
+              <p className="text-[13px] sm:text-[15px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] text-slate-100 mt-1">
                 PRX TECHNOLOGIES PVT. LTD.
               </p>
               <p className="text-[11.5px] italic tracking-[0.06em] text-sky-300/85">

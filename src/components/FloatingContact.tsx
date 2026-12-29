@@ -33,7 +33,7 @@ export const FloatingContact: React.FC = () => {
   return (
     <div
       aria-label="Quick contact buttons"
-      className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-30 flex flex-col items-center gap-2.5"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-30 flex flex-col items-center gap-2.5"
     >
       {hasPhone ? (
         <a

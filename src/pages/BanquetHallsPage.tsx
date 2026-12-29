@@ -45,7 +45,7 @@ export const BanquetHallsPage: React.FC<BanquetHallsPageProps> = ({ onNavigate }
               </div>
 
               <div
-                className={`lg:col-span-6 p-8 sm:p-11 flex flex-col justify-between ${
+                className={`lg:col-span-6 p-6 sm:p-8 lg:p-11 flex flex-col justify-between min-w-0 ${
                   idx % 2 === 1 ? 'lg:order-1' : ''
                 }`}
               >
@@ -102,7 +102,7 @@ export const BanquetHallsPage: React.FC<BanquetHallsPageProps> = ({ onNavigate }
           onClick={() => setSelectedVenue(null)}
         >
           <div
-            className="bg-[#FFFFFF] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#C8AD82]/40"
+            className="bg-[#FFFFFF] max-w-2xl w-full max-h-[90svh] overflow-y-auto overscroll-contain border border-[#C8AD82]/40"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-[16/9]">
@@ -121,7 +121,7 @@ export const BanquetHallsPage: React.FC<BanquetHallsPageProps> = ({ onNavigate }
               </button>
             </div>
 
-            <div className="p-7 sm:p-9">
+            <div className="p-5 sm:p-7 lg:p-9">
               <p className="text-xs tracking-[0.14em] uppercase text-[#C8AD82]">
                 {BRAND.shortName} · {selectedVenue.subtitle}
               </p>

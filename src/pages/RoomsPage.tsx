@@ -48,7 +48,7 @@ export const RoomsPage: React.FC<RoomsPageProps> = ({ onNavigate }) => {
                 </div>
 
                 <div
-                  className={`lg:col-span-6 p-8 sm:p-11 flex flex-col justify-between ${
+                  className={`lg:col-span-6 p-6 sm:p-8 lg:p-11 flex flex-col justify-between min-w-0 ${
                     reverse ? 'lg:order-1' : ''
                   }`}
                 >
